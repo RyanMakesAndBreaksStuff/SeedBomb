@@ -8,8 +8,18 @@
   <ItemGroup>
     <ProjectReference Include="../../src/SeedBomb.Core/SeedBomb.Core.csproj" />
     <ProjectReference Include="../../src/SeedBomb.Bulk/SeedBomb.Bulk.csproj" />
+    <PackageReference Include="Microsoft.Identity.Client.Extensions.Msal" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Moq" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageVersion Update="System.Security.Cryptography.Xml" Version="10.0.15" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Update="System.Security.Cryptography.Xml">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
 </Project>

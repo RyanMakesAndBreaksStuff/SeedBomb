@@ -66,14 +66,12 @@ public class ThrottlePolicy
                     entityName, attempt + 1, maxRetries, delay.TotalMilliseconds);
                 await Task.Delay(delay, ct).ConfigureAwait(false);
             }
-            catch (HttpRequestException) when (attempt < maxRetries)
+            catch (Exception ex) when (attempt < maxRetries && IsNetworkFault(ex))
             {
                 var delay = ComputeDelay(attempt);
-                await Task.Delay(delay, ct).ConfigureAwait(false);
-            }
-            catch (IOException) when (attempt < maxRetries)
-            {
-                var delay = ComputeDelay(attempt);
+                _logger.LogWarning(
+                    "Connection failure for {Entity} on attempt {Attempt}/{MaxRetries}: {Message} Retrying in {Delay}ms.",
+                    entityName, attempt + 1, maxRetries, ex.Message, delay.TotalMilliseconds);
                 await Task.Delay(delay, ct).ConfigureAwait(false);
             }
             catch (ProtocolException ex) when (attempt < maxRetries && IsRateLimited(ex))
@@ -112,13 +110,33 @@ public class ThrottlePolicy
     /// <param name="ex">The failure, unwrapped from <see cref="DataGenerationException"/>.</param>
     public static bool IsTransient(Exception? ex) => ex switch
     {
-        TimeoutException or OperationCanceledException or HttpRequestException or IOException => true,
+        TimeoutException or OperationCanceledException => true,
         // The request never reached Dataverse, so a resend cannot duplicate rows. Checked before
         // ProtocolException and FaultException, which are CommunicationExceptions too.
         EndpointNotFoundException or ServerTooBusyException => true,
         ProtocolException p => IsRateLimited(p),
-        _ => false,
+        _ => IsNetworkFault(ex),
     };
+
+    // A dropped connection (socket reset, broken TLS stream) never surfaces bare: ServiceClient
+    // rethrows it as a plain CommunicationException with the HttpRequestException / IOException /
+    // SocketException chained inside, so the chain is what identifies it. Service faults and
+    // protocol errors carry a server answer and are never network faults.
+    private static bool IsNetworkFault(Exception? ex)
+    {
+        if (ex is FaultException or ProtocolException)
+            return false;
+        if (ex is not (HttpRequestException or IOException or CommunicationException))
+            return false;
+
+        for (var e = ex; e is not null; e = e.InnerException)
+        {
+            if (e is HttpRequestException or IOException or System.Net.Sockets.SocketException)
+                return true;
+        }
+
+        return false;
+    }
 
     // ponytail: matches ServiceClient's own message text. A structured status code never reaches
     // us — ThrowIfResponseIsEmpty formats the code into the message and drops the response.

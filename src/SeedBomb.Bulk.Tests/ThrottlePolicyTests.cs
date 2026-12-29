@@ -203,8 +203,39 @@ public class ThrottlePolicyTests
         Assert.Equal(1, callCount);
     }
 
+    // The shape ServiceClient surfaces when Dataverse resets the socket mid-request.
+    private static CommunicationException ConnectionReset() => new(
+        "Error while copying content to a stream.",
+        new HttpRequestException(
+            "Error while copying content to a stream.",
+            new IOException(
+                "Unable to write data to the transport connection.",
+                new System.Net.Sockets.SocketException(10054))));
+
+    [Fact]
+    public async Task ExecuteAsync_ConnectionResetWrappedByServiceClient_RetriesAndSucceeds()
+    {
+        var callCount = 0;
+
+        var result = await _policy.ExecuteAsync(
+            () =>
+            {
+                callCount++;
+                if (callCount == 1) throw ConnectionReset();
+                return Task.FromResult("success");
+            },
+            "contact",
+            maxRetries: 3,
+            CancellationToken.None);
+
+        Assert.Equal("success", result);
+        Assert.Equal(2, callCount);
+    }
+
     public static TheoryData<Exception, bool> TransientCases => new()
     {
+        { ConnectionReset(), true },
+        { new CommunicationException("Unrecognized message version."), false },
         { new EndpointNotFoundException("There was no endpoint listening at https://contoso.crm.dynamics.com."), true },
         { new ServerTooBusyException("The server is too busy."), true },
         { new TimeoutException(), true },
