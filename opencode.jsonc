@@ -1,0 +1,143 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // WPF -> Avalonia port team. Roles, models and edit limits come from the
+  // migration plan's "Team and task loop" table. Rules are ordered: the last
+  // matching rule wins, so each agent denies broadly, then allows its lane.
+
+  "mcp": {
+    "servers": {
+      "avalonia-docs": {
+        "type": "remote",
+        "url": "https://docs-mcp.avaloniaui.net/mcp"
+      }
+    }
+  },
+
+  // Engine locked for every agent, including build and plan.
+  "permissions": [
+    { "action": "edit", "resource": "src/SeedBomb.Core/*", "effect": "deny" },
+    { "action": "edit", "resource": "src/SeedBomb.Bulk/*", "effect": "deny" }
+  ],
+
+  "agents": {
+    "lead": {
+      "description": "Port lead: plans tasks, validates review findings, commits. Never merges or pushes.",
+      "mode": "primary",
+      "model": "anthropic/claude-fable-5-2#medium",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "migration/*", "effect": "allow" },
+        { "action": "edit", "resource": "AGENTS.md", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git log *", "effect": "allow" },
+        { "action": "shell", "resource": "git show *", "effect": "allow" },
+        { "action": "shell", "resource": "git add *", "effect": "allow" },
+        { "action": "shell", "resource": "git commit *", "effect": "allow" },
+        { "action": "shell", "resource": "dotnet build *", "effect": "allow" },
+        { "action": "shell", "resource": "dotnet run --project *", "effect": "allow" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "xaml", "effect": "allow" },
+        { "action": "subagent", "resource": "csharp", "effect": "allow" },
+        { "action": "subagent", "resource": "tests", "effect": "allow" },
+        { "action": "subagent", "resource": "screenshots", "effect": "allow" },
+        { "action": "subagent", "resource": "review", "effect": "allow" },
+        { "action": "subagent", "resource": "explore", "effect": "allow" }
+      ]
+    },
+
+    "xaml": {
+      "description": "Ports WPF XAML to Avalonia AXAML. Edits only .axaml files in SeedBomb.Desktop.",
+      "mode": "subagent",
+      "model": "opencode-go/deepseek-v4-pro#high",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "src/SeedBomb.Desktop/*.axaml", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "dotnet build *", "effect": "allow" },
+        { "action": "subagent", "resource": "*", "effect": "deny" }
+      ]
+    },
+
+    "csharp": {
+      "description": "Writes C# for the port in SeedBomb.App, SeedBomb.Desktop and SeedBomb.Wpf, plus shared build files. No .axaml.",
+      "mode": "subagent",
+      "model": "opencode-go/deepseek-v4.1-flash#high",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "src/SeedBomb.App/*", "effect": "allow" },
+        { "action": "edit", "resource": "src/SeedBomb.Desktop/*", "effect": "allow" },
+        { "action": "edit", "resource": "src/SeedBomb.Wpf/*", "effect": "allow" },
+        { "action": "edit", "resource": "Directory.Build.props", "effect": "allow" },
+        { "action": "edit", "resource": "Directory.Packages.props", "effect": "allow" },
+        { "action": "edit", "resource": "SeedBomb.slnx", "effect": "allow" },
+        { "action": "edit", "resource": "global.json", "effect": "allow" },
+        { "action": "edit", "resource": "*.axaml", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git mv *", "effect": "allow" },
+        { "action": "shell", "resource": "dotnet build *", "effect": "allow" },
+        { "action": "shell", "resource": "dotnet restore *", "effect": "allow" },
+        { "action": "shell", "resource": "dotnet run --project *", "effect": "allow" },
+        { "action": "subagent", "resource": "*", "effect": "deny" }
+      ]
+    },
+
+    "tests": {
+      "description": "Writes tests before the port exists. Edits only the three app test projects and tools/WpfBaseline.",
+      "mode": "subagent",
+      "model": "openai/gpt-6.2-sol#medium",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "src/SeedBomb.App.Tests/*", "effect": "allow" },
+        { "action": "edit", "resource": "src/SeedBomb.Desktop.Tests/*", "effect": "allow" },
+        { "action": "edit", "resource": "src/SeedBomb.Wpf.Tests/*", "effect": "allow" },
+        { "action": "edit", "resource": "tools/WpfBaseline/*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git mv *", "effect": "allow" },
+        { "action": "shell", "resource": "dotnet build *", "effect": "allow" },
+        { "action": "shell", "resource": "dotnet restore *", "effect": "allow" },
+        { "action": "shell", "resource": "dotnet run --project *", "effect": "allow" },
+        { "action": "subagent", "resource": "*", "effect": "deny" }
+      ]
+    },
+
+    // The plan names opencode/muse-spark-1.3, which this install does not
+    // list. No model is set, so this agent inherits the lead's model until
+    // one is chosen.
+    "screenshots": {
+      "description": "Compares WPF baseline and Avalonia screenshots and lists each difference. Edits only migration/visual.",
+      "mode": "subagent",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "migration/visual/*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "subagent", "resource": "*", "effect": "deny" }
+      ]
+    },
+
+    "review": {
+      "description": "First review: numbered findings only, no fixes and no plan edits. Edits only migration/reviews.",
+      "mode": "subagent",
+      "model": "anthropic/claude-sonnet-5-6#high",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "migration/reviews/*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git log *", "effect": "allow" },
+        { "action": "shell", "resource": "git show *", "effect": "allow" },
+        { "action": "subagent", "resource": "*", "effect": "deny" }
+      ]
+    }
+  }
+}
