@@ -76,6 +76,8 @@
         { "action": "edit", "resource": "Directory.Packages.props", "effect": "allow" },
         { "action": "edit", "resource": "SeedBomb.slnx", "effect": "allow" },
         { "action": "edit", "resource": "global.json", "effect": "allow" },
+        // Decision D-4: the notices script lists own projects by name.
+        { "action": "edit", "resource": "tools/Generate-ThirdPartyNotices.ps1", "effect": "allow" },
         { "action": "edit", "resource": "*.axaml", "effect": "deny" },
         { "action": "shell", "resource": "*", "effect": "deny" },
         { "action": "shell", "resource": "git status *", "effect": "allow" },
@@ -110,11 +112,11 @@
     },
 
     // The plan names opencode/muse-spark-1.3, which this install does not
-    // list. No model is set, so this agent inherits the lead's model until
-    // one is chosen.
+    // list. Ryan chose GPT-6 Luna instead (decision D-2).
     "screenshots": {
       "description": "Compares WPF baseline and Avalonia screenshots and lists each difference. Edits only migration/visual.",
       "mode": "subagent",
+      "model": "openai/gpt-6-luna",
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
         { "action": "edit", "resource": "migration/visual/*", "effect": "allow" },

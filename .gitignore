@@ -89,3 +89,6 @@ AGENTS.md
 *.user
 *.md
 /src/SeedBomb.Wpf/Properties/PublishProfiles/FolderProfile.pubxml
+
+# Avalonia port plan and task files are tracked despite the *.md rule above.
+!/migration/**/*.md
