@@ -1,21 +1,21 @@
 namespace SeedBomb.Bulk;
 
 /// <summary>
-/// Rows per <c>CreateMultiple</c> for one table. Starts low, grows while calls stay fast, and halves
-/// after a client timeout. Thread-safe because parallel workers observe calls concurrently.
+/// Rows per <c>CreateMultiple</c> for one table. Starts at the configured size, halves after a client
+/// timeout, and returns to the configured size after <see cref="RecoveryCalls"/> clean calls.
+/// Call duration alone never changes the size. Thread-safe because parallel workers observe calls concurrently.
 /// </summary>
-/// <param name="configured">The run's configured batch size; the ceiling.</param>
+/// <param name="configured">The run's configured batch size; the starting size and the ceiling.</param>
 public sealed class AdaptiveBatchSize(int configured)
 {
-    /// <summary>First batch size when the configured size is larger.</summary>
-    public const int InitialSize = 250;
-
-    /// <summary>A call at or under this duration is fast and grows the next batch.</summary>
-    public static readonly TimeSpan FastCall = TimeSpan.FromSeconds(20);
+    /// <summary>Clean calls after a halving before the size doubles back toward the configured size.</summary>
+    public const int RecoveryCalls = 2;
 
     private const int Floor = 25;
     private readonly object _lock = new();
-    private int _current = Math.Max(1, Math.Min(configured, InitialSize));
+    private readonly int _configured = Math.Max(1, configured);
+    private int _current = Math.Max(1, configured);
+    private int _cleanSinceTimeout = -1;   // -1: no halving pending recovery
 
     /// <summary>Rows the next batch should carry.</summary>
     public int Current
@@ -23,19 +23,25 @@ public sealed class AdaptiveBatchSize(int configured)
         get { lock (_lock) return _current; }
     }
 
-    /// <summary>Grows by half after a fast call, up to the configured size. A slow call keeps the size.</summary>
-    /// <param name="duration">How long the last call took.</param>
-    public void ObserveCall(TimeSpan duration)
+    /// <summary>Records a call that completed. After a halving, enough clean calls double the size back.</summary>
+    public void ObserveCall()
     {
-        if (duration > FastCall) return;
         lock (_lock)
-            _current = Math.Min(configured, _current + _current / 2);
+        {
+            if (_cleanSinceTimeout < 0 || ++_cleanSinceTimeout < RecoveryCalls)
+                return;
+            _current = Math.Min(_configured, _current * 2);
+            _cleanSinceTimeout = _current < _configured ? 0 : -1;
+        }
     }
 
     /// <summary>Halves the size after a client timeout, not below the floor or the configured size.</summary>
     public void ObserveTimeout()
     {
         lock (_lock)
-            _current = Math.Max(Math.Min(Floor, configured), _current / 2);
+        {
+            _current = Math.Max(Math.Min(Floor, _configured), _current / 2);
+            _cleanSinceTimeout = 0;
+        }
     }
 }

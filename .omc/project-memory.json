@@ -1,0 +1,166 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1794315592082,
+  "projectRoot": "C:\\Users\\RyanDev\\source\\repos\\RyanMakesAndBreaksStuff\\SeedBomb",
+  "techStack": {
+    "languages": [],
+    "frameworks": [],
+    "packageManager": null,
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": null,
+    "testCommand": null,
+    "lintCommand": null,
+    "devCommand": null,
+    "scripts": {}
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "src",
+      "tests"
+    ],
+    "gitBranches": {
+      "defaultBranch": "master",
+      "branchingStrategy": null
+    }
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "artifacts": {
+      "path": "artifacts",
+      "purpose": null,
+      "fileCount": 2,
+      "lastAccessed": 1794315591990,
+      "keyFiles": [
+        "about-baseline-process.txt",
+        "about-notices-plan.md"
+      ]
+    },
+    "Assets": {
+      "path": "Assets",
+      "purpose": "Static assets",
+      "fileCount": 4,
+      "lastAccessed": 1794315591992,
+      "keyFiles": [
+        "aurora_rift.png",
+        "nova_burst.png",
+        "SB_logo_preview_256.png",
+        "seedbomb.ico"
+      ]
+    },
+    "Docs": {
+      "path": "Docs",
+      "purpose": "Documentation",
+      "fileCount": 10,
+      "lastAccessed": 1794315591992,
+      "keyFiles": [
+        "09-10-2026-seedbomb-wpf-review-fixes.md",
+        "About-Page-Implementation.md",
+        "cleanup.md",
+        "DataGen-Web-Usage-Manual.md",
+        "DataGen-Web-Usage-Manual.pdf"
+      ]
+    },
+    "documentation": {
+      "path": "documentation",
+      "purpose": null,
+      "fileCount": 1,
+      "lastAccessed": 1794315591993,
+      "keyFiles": [
+        "index.md"
+      ]
+    },
+    "licenses": {
+      "path": "licenses",
+      "purpose": null,
+      "fileCount": 124,
+      "lastAccessed": 1794315591994,
+      "keyFiles": [
+        "Bogus-LICENSE.txt",
+        "CommunityToolkit.Mvvm-DISPLAY.txt",
+        "CommunityToolkit.Mvvm-LICENSE.md",
+        "CommunityToolkit.Mvvm-NOTICES.txt",
+        "Hardcodet.NotifyIcon.Wpf-LICENSE.txt"
+      ]
+    },
+    "media": {
+      "path": "media",
+      "purpose": null,
+      "fileCount": 7,
+      "lastAccessed": 1794315591994,
+      "keyFiles": [
+        "$tmprms.txt",
+        "gray-final-v1.mp4",
+        "graypoupon1.mp4",
+        "grok-video-a128c68a-b160-4d85-81ea-763184a6105e.mp4",
+        "promo-cut-good.mp4"
+      ]
+    },
+    "plans": {
+      "path": "plans",
+      "purpose": null,
+      "fileCount": 1,
+      "lastAccessed": 1794315591995,
+      "keyFiles": [
+        "09-26-2026-wpf-code-review-fixes.md"
+      ]
+    },
+    "src": {
+      "path": "src",
+      "purpose": "Source code",
+      "fileCount": 0,
+      "lastAccessed": 1794315591995,
+      "keyFiles": []
+    },
+    "tasks": {
+      "path": "tasks",
+      "purpose": null,
+      "fileCount": 7,
+      "lastAccessed": 1794315591996,
+      "keyFiles": [
+        "code-review-2026-09-28.md",
+        "code-review.md",
+        "data.json",
+        "lessons.md",
+        "plan-profile-missing-table-load.md"
+      ]
+    },
+    "TestResults": {
+      "path": "TestResults",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1794315591997,
+      "keyFiles": []
+    },
+    "tests": {
+      "path": "tests",
+      "purpose": "Test files",
+      "fileCount": 0,
+      "lastAccessed": 1794315591997,
+      "keyFiles": []
+    },
+    "tools": {
+      "path": "tools",
+      "purpose": null,
+      "fileCount": 4,
+      "lastAccessed": 1794315591998,
+      "keyFiles": [
+        "Generate-ThirdPartyNotices.ps1",
+        "Generate-ThirdPartyNotices.Tests.ps1",
+        "notice-inventory.json",
+        "ThirdPartyNoticeOverrides.json"
+      ]
+    }
+  },
+  "hotPaths": [],
+  "userDirectives": []
+}

@@ -15,8 +15,8 @@
     <PackageVersion Include="WPF-UI" Version="4.3.0" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Identity.Client" Version="4.90.0" />
-    <PackageVersion Include="Microsoft.Identity.Client.Extensions.Msal" Version="4.90.0" />
+    <PackageVersion Include="Microsoft.Identity.Client" Version="4.92.0" />
+    <PackageVersion Include="Microsoft.Identity.Client.Extensions.Msal" Version="4.92.0" />
     <PackageVersion Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
     <!-- Data Generation -->
     <PackageVersion Include="Bogus" Version="[35.6.5]" />

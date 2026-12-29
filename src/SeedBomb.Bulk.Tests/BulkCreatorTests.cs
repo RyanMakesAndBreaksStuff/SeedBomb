@@ -1265,9 +1265,9 @@ public class BulkCreatorTests
         var result = await sut.CreateAsync(config, metadata, graph);
 
         Assert.Equal(1000, sizes.Sum());
-        Assert.Equal(250, sizes[0]);
-        Assert.Equal(125, sizes[1]);
-        Assert.Equal(250, Assert.Single(result.Errors).RowCount);
+        Assert.Equal(500, sizes[0]);
+        Assert.Equal(250, sizes[1]);
+        Assert.Equal(500, Assert.Single(result.Errors).RowCount);
     }
 
     [Fact]
@@ -1322,7 +1322,7 @@ public class BulkCreatorTests
             {
                 var count = ((CreateMultipleRequest)req).Targets.Entities.Count;
                 sizes.Add(count);
-                if (count == 250) throw new TaskCanceledException("HttpClient.Timeout elapsed");
+                if (count == 500) throw new TaskCanceledException("HttpClient.Timeout elapsed");
                 return Task.FromResult<OrganizationResponse>(new CreateMultipleResponse
                 {
                     Results = { ["Ids"] = Enumerable.Range(0, count).Select(_ => Guid.NewGuid()).ToArray() }
@@ -1333,7 +1333,7 @@ public class BulkCreatorTests
         graph.AddNode("account");
         var config = KeyedConfig("scope") with
         {
-            RecordCounts = new Dictionary<string, int> { ["account"] = 500 },
+            RecordCounts = new Dictionary<string, int> { ["account"] = 1000 },
             BatchSize = 500,
             MaxRetries = 0,
             MaxParallelism = 1,
@@ -1345,9 +1345,9 @@ public class BulkCreatorTests
 
         var result = await sut.CreateAsync(config, metadata, graph);
 
-        Assert.Equal(500, result.TotalRecords);
+        Assert.Equal(1000, result.TotalRecords);
         Assert.Empty(result.Errors);
-        Assert.Equal([250, 125, 125, 125], sizes.Take(4));
+        Assert.Equal([500, 250, 250, 250], sizes.Take(4));
     }
 
     [Fact]
@@ -1750,28 +1750,39 @@ public class BulkCreatorTests
     }
 
     [Fact]
-    public void AdaptiveBatchSize_StartsLowGrowsOnFastCallsAndHalvesOnTimeout()
+    public void AdaptiveBatchSize_StartsAtConfiguredAndIgnoresCallDuration()
     {
-        var sizer = new AdaptiveBatchSize(configured: 1000);
-        Assert.Equal(250, sizer.Current);
-
-        sizer.ObserveCall(TimeSpan.FromSeconds(5));
-        Assert.Equal(375, sizer.Current);
-        sizer.ObserveCall(TimeSpan.FromSeconds(25));
-        Assert.Equal(375, sizer.Current);
-        for (var i = 0; i < 10; i++) sizer.ObserveCall(TimeSpan.FromSeconds(1));
-        Assert.Equal(1000, sizer.Current);
-
-        sizer.ObserveTimeout();
+        var sizer = new AdaptiveBatchSize(configured: 500);
         Assert.Equal(500, sizer.Current);
-        for (var i = 0; i < 10; i++) sizer.ObserveTimeout();
-        Assert.Equal(25, sizer.Current);
+
+        for (var i = 0; i < 5; i++) sizer.ObserveCall();
+        Assert.Equal(500, sizer.Current);
 
         Assert.Equal(10, new AdaptiveBatchSize(configured: 10).Current);
     }
 
     [Fact]
-    public async Task CreateAsync_AdaptiveBatchSize_StartsAt250AndGrowsTowardConfigured()
+    public void AdaptiveBatchSize_HalvesOnTimeoutAndDoublesBackAfterCleanCalls()
+    {
+        var sizer = new AdaptiveBatchSize(configured: 500);
+        sizer.ObserveTimeout();
+        sizer.ObserveTimeout();
+        Assert.Equal(125, sizer.Current);
+
+        sizer.ObserveCall();
+        Assert.Equal(125, sizer.Current);
+        sizer.ObserveCall();
+        Assert.Equal(250, sizer.Current);
+        sizer.ObserveCall();
+        sizer.ObserveCall();
+        Assert.Equal(500, sizer.Current);
+
+        for (var i = 0; i < 10; i++) sizer.ObserveTimeout();
+        Assert.Equal(25, sizer.Current);
+    }
+
+    [Fact]
+    public async Task CreateAsync_AdaptiveBatchSize_SendsTheConfiguredBatchSize()
     {
         var (sut, serviceMock) = BuildSut();
         var sizes = new List<int>();
@@ -1804,10 +1815,7 @@ public class BulkCreatorTests
         var result = await sut.CreateAsync(config, metadata, graph);
 
         Assert.Equal(1000, result.TotalRecords);
-        Assert.Equal(250, sizes[0]);
-        Assert.Equal(375, sizes[1]);
-        Assert.Equal(1000, sizes.Sum());
-        Assert.All(sizes, s => Assert.InRange(s, 1, 500));
+        Assert.Equal([500, 500], sizes);
     }
 
     [Fact]

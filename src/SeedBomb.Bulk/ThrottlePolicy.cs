@@ -149,10 +149,35 @@ public class ThrottlePolicy
     /// <param name="ex">The failure, unwrapped from <see cref="DataGenerationException"/>.</param>
     public static bool IsTransient(Exception? ex) => RetryReason(ex) is not null;
 
-    /// <summary>True when a write's response may have been lost after the server committed it.</summary>
+    /// <summary>
+    /// True when a write's response may have been lost after the server committed it. False for a
+    /// fault raised while the request body was still being sent (<see cref="IsRequestNeverSent"/>):
+    /// the server never received the whole request, so a resend cannot duplicate rows.
+    /// </summary>
     /// <param name="ex">The failure as thrown by the operation.</param>
-    public static bool IsAmbiguousTransport(Exception? ex) => ex is HttpRequestException or IOException
-        || ex is CommunicationException communication && IsWrappedNetworkFault(communication);
+    public static bool IsAmbiguousTransport(Exception? ex) =>
+        (ex is HttpRequestException or IOException
+            || ex is CommunicationException communication && IsWrappedNetworkFault(communication))
+        && !IsRequestNeverSent(ex);
+
+    /// <summary>
+    /// True when the transport failed while writing the request body, so the server cannot have
+    /// executed it. .NET raises "Unable to write data to the transport connection" for a send-side
+    /// socket failure and "Unable to read data" for a response-side one; ServiceClient wraps the
+    /// former as CommunicationException over HttpRequestException ("Error while copying content to
+    /// a stream") over that IOException.
+    /// </summary>
+    /// <param name="ex">The failure as thrown by the operation.</param>
+    public static bool IsRequestNeverSent(Exception? ex)
+    {
+        for (var e = ex; e is not null; e = e.InnerException)
+        {
+            if (e is IOException io
+                && io.Message.StartsWith("Unable to write data to the transport connection", StringComparison.Ordinal))
+                return true;
+        }
+        return false;
+    }
 
     // The one transient classification: ExecuteAsync retries exactly what IsTransient reports.
     private static string? RetryReason(Exception? ex) => ex switch

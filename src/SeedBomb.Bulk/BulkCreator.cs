@@ -477,7 +477,7 @@ public class BulkCreator
                     idBags[batchIndex] = batchIds;
                     errorBags[batchIndex] = batchErrors;
                     if (!trace.HadTimeout && failureType is null && batchErrors.All(e => !e.OutcomeUnknown))
-                        sizer.ObserveCall(TimeSpan.FromMilliseconds(trace.LastCallMs));
+                        sizer.ObserveCall();
 
                     var done = Interlocked.Increment(ref completedBatches);
                     int total;
@@ -569,7 +569,8 @@ public class BulkCreator
             catch (DataGenerationException ex) when (IsAmbiguousWriteOutcome(ex, ct))
             {
                 trace.MarkTimeout();
-                sizer.ObserveTimeout();
+                if (ex.InnerException is TimeoutException or OperationCanceledException)
+                    sizer.ObserveTimeout();
                 return await ResolveUnknownOutcomeBatchAsync(entityName, batch, rows, maxRetries, hasAlternateKey, trace, sizer, ex, ct)
                     .ConfigureAwait(false);
             }
@@ -584,7 +585,8 @@ public class BulkCreator
         catch (DataGenerationException ex) when (IsAmbiguousWriteOutcome(ex, ct))
         {
             trace.MarkTimeout();
-            sizer.ObserveTimeout();
+            if (ex.InnerException is TimeoutException or OperationCanceledException)
+                sizer.ObserveTimeout();
             return await ResolveUnknownOutcomeBatchAsync(entityName, batch, rows, maxRetries, hasAlternateKey, trace, sizer, ex, ct)
                 .ConfigureAwait(false);
         }

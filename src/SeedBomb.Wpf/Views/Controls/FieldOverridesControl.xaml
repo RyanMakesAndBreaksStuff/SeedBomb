@@ -18,6 +18,8 @@
                                FontWeight="SemiBold"
                                Margin="0,0,0,2" />
                     <ui:NumberBox Style="{DynamicResource DG.NumberBox}"
+                                  AutomationProperties.AutomationId="{Binding Entity.LogicalName, StringFormat=RowCount_{0}}"
+                                  AutomationProperties.Name="{Binding Entity.DisplayName, StringFormat={}{0} rows}"
                                   Value="{Binding Count, Mode=TwoWay}"
                                   Minimum="1"
                                   Maximum="{Binding Source={x:Static core:GenerationLimits.MaxRecordCount}, Mode=OneTime}" />

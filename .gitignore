@@ -61,9 +61,8 @@ nunit-*.xml
 /supervisor
 /teamplan.md
 .vscode
-Docs
-Plans
 .codegraph
+Docs
 .claude
 /tasks
 /.codex
@@ -84,8 +83,6 @@ AGENTS.md
 /media
 /SeedBomb-out-now.mp4
 /Assets
-/docs
-/plans
 /Review
 /reviews
 

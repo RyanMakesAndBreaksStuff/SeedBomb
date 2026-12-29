@@ -1,0 +1,54 @@
+{
+  "version": 2,
+  "cursor": 5,
+  "tickets": [
+    {
+      "sessionId": "0cb4a3f3-fa98-4c0f-b7a5-7ee50cc563ff",
+      "attempts": 0,
+      "retryAt": "2026-11-03T17:32:48.390Z",
+      "acknowledgedAt": "2026-11-03T17:33:23.962Z"
+    },
+    {
+      "sessionId": "312c0e6d-7000-40ea-b87c-04736d85da5d",
+      "attempts": 0,
+      "retryAt": "2026-11-03T17:39:32.041Z",
+      "acknowledgedAt": "2026-11-03T17:40:08.724Z"
+    },
+    {
+      "sessionId": "974b7217-e3fa-499b-afb7-9991cab4cf68",
+      "attempts": 0,
+      "retryAt": "2026-11-03T17:52:14.579Z",
+      "acknowledgedAt": "2026-11-03T17:52:51.965Z"
+    },
+    {
+      "sessionId": "ee3f8c33-29cd-4ce0-93cb-6353578cd003",
+      "attempts": 0,
+      "retryAt": "2026-11-03T17:52:48.231Z",
+      "acknowledgedAt": "2026-11-03T17:53:23.958Z"
+    },
+    {
+      "sessionId": "3b18e62c-ce3d-46f7-b11e-56709cabde6d",
+      "attempts": 0,
+      "retryAt": "2026-11-03T18:00:35.910Z",
+      "acknowledgedAt": "2026-11-03T18:01:12.175Z"
+    },
+    {
+      "sessionId": "b0503464-3e8c-4638-a472-36fecf6d1345",
+      "attempts": 0,
+      "retryAt": "2026-11-03T18:15:43.827Z",
+      "acknowledgedAt": "2026-11-03T18:16:19.572Z"
+    },
+    {
+      "sessionId": "a5bfa1ba-7872-45c6-8d46-44de931613ac",
+      "attempts": 0,
+      "retryAt": "2026-11-03T22:30:59.585Z",
+      "acknowledgedAt": "2026-11-03T22:31:34.955Z"
+    },
+    {
+      "sessionId": "9809d3b7-3182-46f2-9c99-87ec5fef3fac",
+      "attempts": 0,
+      "retryAt": "2026-11-03T22:31:18.828Z",
+      "acknowledgedAt": "2026-11-03T22:31:53.964Z"
+    }
+  ]
+}

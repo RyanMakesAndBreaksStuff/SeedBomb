@@ -459,6 +459,66 @@ public class ThrottlePolicyTests
         Assert.Equal(2, callCount);
     }
 
+    private static CommunicationException SendSideReset() => new(
+        "Error while copying content to a stream.",
+        new HttpRequestException("Error while copying content to a stream.",
+            new IOException("Unable to write data to the transport connection: An existing connection was forcibly closed by the remote host..")));
+
+    private static CommunicationException ResponseSideReset() => new(
+        "Error while copying content to a stream.",
+        new HttpRequestException("Error while copying content to a stream.",
+            new IOException("Unable to read data from the transport connection: An existing connection was forcibly closed by the remote host..")));
+
+    [Fact]
+    public void IsRequestNeverSent_TrueOnlyForWriteSideSocketFailure()
+    {
+        Assert.True(ThrottlePolicy.IsRequestNeverSent(SendSideReset()));
+        Assert.False(ThrottlePolicy.IsRequestNeverSent(ResponseSideReset()));
+        Assert.False(ThrottlePolicy.IsRequestNeverSent(new HttpRequestException("reset")));
+        Assert.False(ThrottlePolicy.IsRequestNeverSent(new TimeoutException()));
+        Assert.False(ThrottlePolicy.IsRequestNeverSent(null));
+    }
+
+    [Fact]
+    public void IsAmbiguousTransport_ExcludesSendSideFailures()
+    {
+        Assert.False(ThrottlePolicy.IsAmbiguousTransport(SendSideReset()));
+        Assert.True(ThrottlePolicy.IsAmbiguousTransport(ResponseSideReset()));
+        Assert.True(ThrottlePolicy.IsAmbiguousTransport(new HttpRequestException("reset")));
+        Assert.True(ThrottlePolicy.IsAmbiguousTransport(new IOException("Unable to read data from the transport connection.")));
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_AmbiguousResendDisabled_StillRetriesSendSideFailure()
+    {
+        // log1.txt batch 1: the socket was reset while the 250-row body was uploading. The server
+        // never got the request, so the write is safe to resend even with ambiguous resends off.
+        var callCount = 0;
+        var result = await _policy.ExecuteAsync(
+            () =>
+            {
+                callCount++;
+                if (callCount == 1) throw SendSideReset();
+                return Task.FromResult("success");
+            },
+            "account", maxRetries: 3, CancellationToken.None, resendOnTimeout: false, resendOnAmbiguousTransport: false);
+
+        Assert.Equal("success", result);
+        Assert.Equal(2, callCount);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_AmbiguousResendDisabled_DoesNotRetryResponseSideFailure()
+    {
+        var callCount = 0;
+        await Assert.ThrowsAsync<DataGenerationException>(() =>
+            _policy.ExecuteAsync<int>(
+                () => { callCount++; throw ResponseSideReset(); },
+                "account", maxRetries: 3, CancellationToken.None, resendOnTimeout: false, resendOnAmbiguousTransport: false));
+
+        Assert.Equal(1, callCount);
+    }
+
     [Fact]
     public async Task ExecuteAsync_AmbiguousTransportResendDisabled_DoesNotRetryNetworkButStillRetriesRejection()
     {

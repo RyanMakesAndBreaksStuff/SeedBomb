@@ -1,0 +1,367 @@
+{
+  "version": 1,
+  "jobId": "6962c7ff-492f-41c3-85b2-d0243831dc40",
+  "sessionId": "312c0e6d-7000-40ea-b87c-04736d85da5d",
+  "scopeKey": "56a8afdcfca4b626f36acab2c85d5adfcf40e01b290e8deb0aa10a7d432e4d6f",
+  "revision": 74,
+  "createdAt": "2026-11-03T17:39:32.030Z",
+  "updatedAt": "2026-11-03T17:40:08.713Z",
+  "producerGraceExpiresAt": "2026-11-03T17:40:02.031Z",
+  "bestEffortDeadlineAt": "2026-11-03T17:40:55.031Z",
+  "producers": {
+    "core": {
+      "state": "sealed",
+      "intentKey": "c2e2557b4b4af74c5b8d8b9ce2e795855b3e6c59ab0a114324ede779c7cf555f",
+      "payloadDigest": "c2e2557b4b4af74c5b8d8b9ce2e795855b3e6c59ab0a114324ede779c7cf555f",
+      "sealedAt": "2026-11-03T17:40:03.886Z",
+      "sealedBy": "recovery"
+    },
+    "wiki": {
+      "state": "no-op",
+      "sealedAt": "2026-11-03T17:39:32.046Z",
+      "sealedBy": "wiki-producer"
+    }
+  },
+  "actions": {
+    "foreground-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "0068f67b3c4ef59ac5333091f0ab41cf7cd8669e029fec4407672f6a7cc7df9b",
+      "payload": {
+        "transcriptPath": "C:\\Users\\RyanDev\\.claude\\projects\\C--Users-RyanDev-source-repos-RyanMakesAndBreaksStuff-SeedBomb\\312c0e6d-7000-40ea-b87c-04736d85da5d.jsonl",
+        "cwd": "C:\\Users\\RyanDev\\source\\repos\\RyanMakesAndBreaksStuff\\SeedBomb",
+        "reason": "other",
+        "input": {
+          "session_id": "312c0e6d-7000-40ea-b87c-04736d85da5d",
+          "transcript_path": "C:\\Users\\RyanDev\\.claude\\projects\\C--Users-RyanDev-source-repos-RyanMakesAndBreaksStuff-SeedBomb\\312c0e6d-7000-40ea-b87c-04736d85da5d.jsonl",
+          "cwd": "C:\\Users\\RyanDev\\source\\repos\\RyanMakesAndBreaksStuff\\SeedBomb",
+          "scratchpad_dir": "C:\\Users\\RyanDev\\AppData\\Local\\Temp\\claude\\0a9a7a2f7f8ad5d6\\312c0e6d-7000-40ea-b87c-04736d85da5d\\scratchpad",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "312c0e6d-7000-40ea-b87c-04736d85da5d",
+          "ended_at": "2026-11-03T17:40:03.074Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-11-03T17:40:02.546Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "940547f5-aa4a-4047-a33c-690c2b3f1ab5",
+        "phase": "terminal",
+        "deadlineAt": "2026-11-03T17:40:12.045Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-11-03T17:40:03.868Z"
+    },
+    "wiki-capture": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 0,
+      "idempotencyKey": "0ef292af3ac7dfbddea9d53a8632ee5de849db5ee540d970e3dd94f19eeaf4ef",
+      "payload": {
+        "transcriptPath": "C:\\Users\\RyanDev\\.claude\\projects\\C--Users-RyanDev-source-repos-RyanMakesAndBreaksStuff-SeedBomb\\312c0e6d-7000-40ea-b87c-04736d85da5d.jsonl",
+        "cwd": "C:\\Users\\RyanDev\\source\\repos\\RyanMakesAndBreaksStuff\\SeedBomb",
+        "reason": "other",
+        "input": {
+          "session_id": "312c0e6d-7000-40ea-b87c-04736d85da5d",
+          "transcript_path": "C:\\Users\\RyanDev\\.claude\\projects\\C--Users-RyanDev-source-repos-RyanMakesAndBreaksStuff-SeedBomb\\312c0e6d-7000-40ea-b87c-04736d85da5d.jsonl",
+          "cwd": "C:\\Users\\RyanDev\\source\\repos\\RyanMakesAndBreaksStuff\\SeedBomb",
+          "scratchpad_dir": "C:\\Users\\RyanDev\\AppData\\Local\\Temp\\claude\\0a9a7a2f7f8ad5d6\\312c0e6d-7000-40ea-b87c-04736d85da5d\\scratchpad",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {}
+      },
+      "budgetMs": 9000,
+      "completedAt": "2026-11-03T17:39:32.046Z"
+    },
+    "team-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "dd83f428f6e1f919c9b446c01dae866a13831e145fe6b9d47f45433d33ea1b7c",
+      "payload": {
+        "transcriptPath": "C:\\Users\\RyanDev\\.claude\\projects\\C--Users-RyanDev-source-repos-RyanMakesAndBreaksStuff-SeedBomb\\312c0e6d-7000-40ea-b87c-04736d85da5d.jsonl",
+        "cwd": "C:\\Users\\RyanDev\\source\\repos\\RyanMakesAndBreaksStuff\\SeedBomb",
+        "reason": "other",
+        "input": {
+          "session_id": "312c0e6d-7000-40ea-b87c-04736d85da5d",
+          "transcript_path": "C:\\Users\\RyanDev\\.claude\\projects\\C--Users-RyanDev-source-repos-RyanMakesAndBreaksStuff-SeedBomb\\312c0e6d-7000-40ea-b87c-04736d85da5d.jsonl",
+          "cwd": "C:\\Users\\RyanDev\\source\\repos\\RyanMakesAndBreaksStuff\\SeedBomb",
+          "scratchpad_dir": "C:\\Users\\RyanDev\\AppData\\Local\\Temp\\claude\\0a9a7a2f7f8ad5d6\\312c0e6d-7000-40ea-b87c-04736d85da5d\\scratchpad",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "312c0e6d-7000-40ea-b87c-04736d85da5d",
+          "ended_at": "2026-11-03T17:40:03.074Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-11-03T17:40:03.951Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "a7140de0-f1f0-4cc2-9ca3-cd918f5cc2f6",
+        "phase": "terminal",
+        "deadlineAt": "2026-11-03T17:40:12.045Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-11-03T17:40:04.564Z"
+    },
+    "python-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "1f8ce0875752ee774c4c22a5bca542ed6b839f527831aaa1ab264b609410fe3b",
+      "payload": {
+        "transcriptPath": "C:\\Users\\RyanDev\\.claude\\projects\\C--Users-RyanDev-source-repos-RyanMakesAndBreaksStuff-SeedBomb\\312c0e6d-7000-40ea-b87c-04736d85da5d.jsonl",
+        "cwd": "C:\\Users\\RyanDev\\source\\repos\\RyanMakesAndBreaksStuff\\SeedBomb",
+        "reason": "other",
+        "input": {
+          "session_id": "312c0e6d-7000-40ea-b87c-04736d85da5d",
+          "transcript_path": "C:\\Users\\RyanDev\\.claude\\projects\\C--Users-RyanDev-source-repos-RyanMakesAndBreaksStuff-SeedBomb\\312c0e6d-7000-40ea-b87c-04736d85da5d.jsonl",
+          "cwd": "C:\\Users\\RyanDev\\source\\repos\\RyanMakesAndBreaksStuff\\SeedBomb",
+          "scratchpad_dir": "C:\\Users\\RyanDev\\AppData\\Local\\Temp\\claude\\0a9a7a2f7f8ad5d6\\312c0e6d-7000-40ea-b87c-04736d85da5d\\scratchpad",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "312c0e6d-7000-40ea-b87c-04736d85da5d",
+          "ended_at": "2026-11-03T17:40:03.074Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-11-03T17:40:04.603Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "48c4d03f-322c-4e66-a42b-1a564207a5ec",
+        "phase": "terminal",
+        "deadlineAt": "2026-11-03T17:40:12.045Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-11-03T17:40:05.225Z"
+    },
+    "reply-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "b5db0b7e5c416aab7f58a01e8c151477aaea6fd5c038d0141100b29519a4888f",
+      "payload": {
+        "transcriptPath": "C:\\Users\\RyanDev\\.claude\\projects\\C--Users-RyanDev-source-repos-RyanMakesAndBreaksStuff-SeedBomb\\312c0e6d-7000-40ea-b87c-04736d85da5d.jsonl",
+        "cwd": "C:\\Users\\RyanDev\\source\\repos\\RyanMakesAndBreaksStuff\\SeedBomb",
+        "reason": "other",
+        "input": {
+          "session_id": "312c0e6d-7000-40ea-b87c-04736d85da5d",
+          "transcript_path": "C:\\Users\\RyanDev\\.claude\\projects\\C--Users-RyanDev-source-repos-RyanMakesAndBreaksStuff-SeedBomb\\312c0e6d-7000-40ea-b87c-04736d85da5d.jsonl",
+          "cwd": "C:\\Users\\RyanDev\\source\\repos\\RyanMakesAndBreaksStuff\\SeedBomb",
+          "scratchpad_dir": "C:\\Users\\RyanDev\\AppData\\Local\\Temp\\claude\\0a9a7a2f7f8ad5d6\\312c0e6d-7000-40ea-b87c-04736d85da5d\\scratchpad",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {}
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-11-03T17:40:05.251Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "b327105d-1ed7-4d74-ae49-6401ff658827",
+        "phase": "terminal",
+        "deadlineAt": "2026-11-03T17:40:12.045Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-11-03T17:40:05.897Z"
+    },
+    "callback": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "a4ec7f0739c917d49bd8aa135b258d98dd961c3ee8eec9c263fc5e7b9239057a",
+      "payload": {
+        "transcriptPath": "C:\\Users\\RyanDev\\.claude\\projects\\C--Users-RyanDev-source-repos-RyanMakesAndBreaksStuff-SeedBomb\\312c0e6d-7000-40ea-b87c-04736d85da5d.jsonl",
+        "cwd": "C:\\Users\\RyanDev\\source\\repos\\RyanMakesAndBreaksStuff\\SeedBomb",
+        "reason": "other",
+        "input": {
+          "session_id": "312c0e6d-7000-40ea-b87c-04736d85da5d",
+          "transcript_path": "C:\\Users\\RyanDev\\.claude\\projects\\C--Users-RyanDev-source-repos-RyanMakesAndBreaksStuff-SeedBomb\\312c0e6d-7000-40ea-b87c-04736d85da5d.jsonl",
+          "cwd": "C:\\Users\\RyanDev\\source\\repos\\RyanMakesAndBreaksStuff\\SeedBomb",
+          "scratchpad_dir": "C:\\Users\\RyanDev\\AppData\\Local\\Temp\\claude\\0a9a7a2f7f8ad5d6\\312c0e6d-7000-40ea-b87c-04736d85da5d\\scratchpad",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "312c0e6d-7000-40ea-b87c-04736d85da5d",
+          "ended_at": "2026-11-03T17:40:03.074Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-11-03T17:40:05.948Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "534b0b20-15d7-4b55-bb81-9dd776a3a5af",
+        "phase": "terminal",
+        "deadlineAt": "2026-11-03T17:40:12.045Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-11-03T17:40:06.573Z"
+    },
+    "notification": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "07ca0de43372c5858cf81e32431c3ea5c274b1497872853790456327b33ebd07",
+      "payload": {
+        "transcriptPath": "C:\\Users\\RyanDev\\.claude\\projects\\C--Users-RyanDev-source-repos-RyanMakesAndBreaksStuff-SeedBomb\\312c0e6d-7000-40ea-b87c-04736d85da5d.jsonl",
+        "cwd": "C:\\Users\\RyanDev\\source\\repos\\RyanMakesAndBreaksStuff\\SeedBomb",
+        "reason": "other",
+        "input": {
+          "session_id": "312c0e6d-7000-40ea-b87c-04736d85da5d",
+          "transcript_path": "C:\\Users\\RyanDev\\.claude\\projects\\C--Users-RyanDev-source-repos-RyanMakesAndBreaksStuff-SeedBomb\\312c0e6d-7000-40ea-b87c-04736d85da5d.jsonl",
+          "cwd": "C:\\Users\\RyanDev\\source\\repos\\RyanMakesAndBreaksStuff\\SeedBomb",
+          "scratchpad_dir": "C:\\Users\\RyanDev\\AppData\\Local\\Temp\\claude\\0a9a7a2f7f8ad5d6\\312c0e6d-7000-40ea-b87c-04736d85da5d\\scratchpad",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "312c0e6d-7000-40ea-b87c-04736d85da5d",
+          "ended_at": "2026-11-03T17:40:03.074Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-11-03T17:40:06.603Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "852f321f-90b1-4f2a-a26e-f143c4d5ced7",
+        "phase": "terminal",
+        "deadlineAt": "2026-11-03T17:40:12.045Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-11-03T17:40:07.255Z"
+    },
+    "openclaw": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "b188e95b92586dd60a620db3b728867bf299b17d5df411ba0afc55a692065a92",
+      "payload": {
+        "transcriptPath": "C:\\Users\\RyanDev\\.claude\\projects\\C--Users-RyanDev-source-repos-RyanMakesAndBreaksStuff-SeedBomb\\312c0e6d-7000-40ea-b87c-04736d85da5d.jsonl",
+        "cwd": "C:\\Users\\RyanDev\\source\\repos\\RyanMakesAndBreaksStuff\\SeedBomb",
+        "reason": "other",
+        "input": {
+          "session_id": "312c0e6d-7000-40ea-b87c-04736d85da5d",
+          "transcript_path": "C:\\Users\\RyanDev\\.claude\\projects\\C--Users-RyanDev-source-repos-RyanMakesAndBreaksStuff-SeedBomb\\312c0e6d-7000-40ea-b87c-04736d85da5d.jsonl",
+          "cwd": "C:\\Users\\RyanDev\\source\\repos\\RyanMakesAndBreaksStuff\\SeedBomb",
+          "scratchpad_dir": "C:\\Users\\RyanDev\\AppData\\Local\\Temp\\claude\\0a9a7a2f7f8ad5d6\\312c0e6d-7000-40ea-b87c-04736d85da5d\\scratchpad",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "312c0e6d-7000-40ea-b87c-04736d85da5d",
+          "ended_at": "2026-11-03T17:40:03.074Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-11-03T17:40:07.308Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "e58e6235-6b89-45fc-8d10-7a309e5019dd",
+        "phase": "terminal",
+        "deadlineAt": "2026-11-03T17:40:12.045Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-11-03T17:40:07.997Z"
+    },
+    "spawn-next": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "3e97f84cc40853a322273ecbd8733c5e134c429caabf1e2cbbcbbae767edd1c2",
+      "payload": {
+        "transcriptPath": "C:\\Users\\RyanDev\\.claude\\projects\\C--Users-RyanDev-source-repos-RyanMakesAndBreaksStuff-SeedBomb\\312c0e6d-7000-40ea-b87c-04736d85da5d.jsonl",
+        "cwd": "C:\\Users\\RyanDev\\source\\repos\\RyanMakesAndBreaksStuff\\SeedBomb",
+        "reason": "other",
+        "input": {
+          "session_id": "312c0e6d-7000-40ea-b87c-04736d85da5d",
+          "transcript_path": "C:\\Users\\RyanDev\\.claude\\projects\\C--Users-RyanDev-source-repos-RyanMakesAndBreaksStuff-SeedBomb\\312c0e6d-7000-40ea-b87c-04736d85da5d.jsonl",
+          "cwd": "C:\\Users\\RyanDev\\source\\repos\\RyanMakesAndBreaksStuff\\SeedBomb",
+          "scratchpad_dir": "C:\\Users\\RyanDev\\AppData\\Local\\Temp\\claude\\0a9a7a2f7f8ad5d6\\312c0e6d-7000-40ea-b87c-04736d85da5d\\scratchpad",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {}
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-11-03T17:40:08.049Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "e6f21a7f-61f9-4143-b966-861d958d16db",
+        "phase": "terminal",
+        "deadlineAt": "2026-11-03T17:40:12.045Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-11-03T17:40:08.666Z"
+    }
+  },
+  "owner": null,
+  "phase": "complete",
+  "recoverableFailure": {
+    "reason": "actions-settled",
+    "releasedAt": "2026-11-03T17:40:08.691Z",
+    "ownerNonce": "400976eb-9e84-4523-9f81-f7c91ec032dc"
+  },
+  "completion": {
+    "completedAt": "2026-11-03T17:40:08.691Z",
+    "terminalDigest": "e0960416e11ad9acd8082e00a1d188ef633c7d4bf65ba60848592628cd3be71d",
+    "terminalRevision": 73
+  }
+}

@@ -247,6 +247,8 @@
                         <StackPanel Grid.Column="0">
                             <TextBlock Style="{DynamicResource DG.GroupLabel}" Text="Seed" />
                             <ui:NumberBox Style="{DynamicResource DG.NumberBox}"
+                                          AutomationProperties.AutomationId="SeedBox"
+                                          AutomationProperties.Name="Seed"
                                           Value="{Binding Seed}" Minimum="0" />
                         </StackPanel>
                         <StackPanel Grid.Column="2">
@@ -268,12 +270,16 @@
                         <StackPanel Grid.Column="4">
                             <TextBlock Style="{DynamicResource DG.GroupLabel}" Text="Batch size" />
                             <ui:NumberBox Style="{DynamicResource DG.NumberBox}"
+                                          AutomationProperties.AutomationId="BatchSizeBox"
+                                          AutomationProperties.Name="Batch size"
                                           Value="{Binding BatchSize}" Minimum="1"
                                           Maximum="{Binding Source={x:Static core:GenerationLimits.MaxBatchSize}, Mode=OneTime}" />
                         </StackPanel>
                         <StackPanel Grid.Column="6">
                             <TextBlock Style="{DynamicResource DG.GroupLabel}" Text="Parallelism" />
                             <ui:NumberBox Style="{DynamicResource DG.NumberBox}"
+                                          AutomationProperties.AutomationId="ParallelismBox"
+                                          AutomationProperties.Name="Parallelism"
                                           Value="{Binding MaxParallelism, Converter={StaticResource NullToZeroConverter}}" Minimum="0"
                                           Maximum="{Binding Source={x:Static core:GenerationLimits.MaxDop}, Mode=OneTime}"
                                           PlaceholderText="auto" />
