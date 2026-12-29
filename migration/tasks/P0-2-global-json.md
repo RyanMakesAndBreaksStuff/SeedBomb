@@ -9,7 +9,7 @@
 - Create: `global.json` — SDK pin and Microsoft.Testing.Platform runner selection
 - Signal: `dotnet test --solution SeedBomb.slnx -c Release --no-build` — whether `dotnet test` can run the suites at all
 
-- [ ] **Step 1: Establish the observable pre-change signal**
+- [x] **Step 1: Establish the observable pre-change signal**
 
 ```powershell
 dotnet build SeedBomb.slnx -c Release
@@ -18,13 +18,13 @@ dotnet --version
 dotnet test SeedBomb.slnx -c Release --no-build
 ```
 
-- [ ] **Step 2: Capture the current signal**
+- [x] **Step 2: Capture the current signal**
 
 Run: the four commands in Step 1.
 
 Expected: build `0 Error(s)`; `False`; `11.0.101`; `dotnet test` exits 1 and prints, for each test project, `Testing with VSTest target is no longer supported by Microsoft.Testing.Platform on .NET 10 SDK and later.`
 
-- [ ] **Step 3: Implement the minimum fix**
+- [x] **Step 3: Implement the minimum fix**
 
 Create `global.json` (decision D-6: pin the SDK):
 
@@ -41,7 +41,7 @@ Create `global.json` (decision D-6: pin the SDK):
 }
 ```
 
-- [ ] **Step 4: Confirm the signal changed, and nothing else did**
+- [x] **Step 4: Confirm the signal changed, and nothing else did**
 
 Run: `dotnet --version`
 
@@ -59,7 +59,7 @@ Run: WPF, then CORE, then INTEG.
 
 Expected: `Total: 521`, `Total: 332`, `Total: 12`, each with `Failed: 0`.
 
-- [ ] **Step 5: Commit the coherent change**
+- [x] **Step 5: Commit the coherent change**
 
 ```bash
 git add global.json
