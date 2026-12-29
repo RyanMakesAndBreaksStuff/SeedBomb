@@ -37,17 +37,19 @@ Source roadmap: `SeedBomb WPF to Avalonia migration plan.md` (Dec 29, 2026). All
 
 Every suite prints one summary line: `<Project>  Total: N, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0`. `Total: 0` is a failure. Never use `dotnet test` as a gate.
 
-## Baseline (measured Dec 29, 2026 at `8873a5b`, Windows, SDK 11.0.101, runtime 10.0.16)
+## Baseline (measured Dec 29, 2026 at `2f9faf9`, Windows 11 build 26200, SDK 10.0.405 pinned by `global.json`, runtime 10.0.16)
 
 | Suite | Total | Result |
 | --- | --- | --- |
 | BUILD | n/a | 0 warnings, 0 errors, `Validated 47 third-party components.` |
 | CORE | 332 | pass |
-| BULK | 163 | **flaky**: 3 of 6 full runs failed 1 test |
+| BULK | 163 | 3 of 3 runs passed here; **known flaky** (see below) |
 | INTEG | 12 | pass |
 | WPF | 521 | pass |
 
-- **Bulk flake:** `RuledGenerationTests.Random_lookup_changes_neither_choice_nor_candidates_with_batch_size` fails intermittently (`Expected: 8, Actual: 7`, `RuledGenerationTests.cs:864`). Alone it passed 10 of 10. Likely an unlocked `List<Entity>` in the test helper (L38, L51-52), inferred not proven. The port does not touch Bulk, so BULK is not a gate for Phase 1 tasks; a BULK failure with exactly this one test is recorded, not blocking. Any other BULK failure blocks.
+`dotnet test --solution SeedBomb.slnx -c Release --no-build` now runs: 1028 total, 0 failed. It stays informational.
+
+- **Bulk flake:** `RuledGenerationTests.Random_lookup_changes_neither_choice_nor_candidates_with_batch_size` fails intermittently (`Expected: 8, Actual: 7`, `RuledGenerationTests.cs:864`). At `8873a5b` on SDK 11.0.101 it failed in 3 of 6 full runs; at `2f9faf9` on the pinned SDK it passed in 4 of 4 (three BULK runs and one `dotnet test` run), which is too few runs to call it fixed. Alone it passed 10 of 10. Likely an unlocked `List<Entity>` in the test helper (L38, L51-52), inferred not proven. The port does not touch Bulk, so BULK is not a gate for Phase 1 tasks; a BULK failure with exactly this one test is recorded, not blocking. Any other BULK failure blocks.
 - **App + Wpf invariant:** after P1-1, `APP Total + WPF Total` must equal 521 plus the tests a task adds. Each task file states its expected delta.
 - The roadmap's "502 Core, Bulk and Integration tests" is stale; the measured sum is 507.
 
