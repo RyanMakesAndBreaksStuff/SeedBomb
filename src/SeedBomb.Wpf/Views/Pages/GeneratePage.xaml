@@ -58,7 +58,7 @@
                                 Background="{DynamicResource DG.ControlFill}"
                                 BorderBrush="{DynamicResource DG.ControlBorder}"
                                 BorderThickness="1">
-                            <TextBlock Text="{Binding Glyph}"
+                            <TextBlock x:Name="Numeral" Text="{Binding Glyph}"
                                        FontSize="{DynamicResource DG.Type.Micro}"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource DG.Text3}"
@@ -89,6 +89,7 @@
                             <Setter TargetName="Dot" Property="BorderBrush" Value="{DynamicResource DG.Accent}" />
                             <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource DG.Text1}" />
                             <Setter TargetName="Label" Property="FontWeight" Value="SemiBold" />
+                            <Setter TargetName="Numeral" Property="Foreground" Value="{DynamicResource DG.OnAccent}" />
                         </DataTrigger>
                     </DataTemplate.Triggers>
                 </DataTemplate>
