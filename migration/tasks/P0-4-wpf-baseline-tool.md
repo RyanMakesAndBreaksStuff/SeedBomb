@@ -18,19 +18,19 @@
 
 Not in `SeedBomb.slnx`: the tool is run by project path, and no agent may edit the solution for it. No new package: fakes are hand-written, not Moq.
 
-- [ ] **Step 1: Establish the observable pre-change signal**
+- [x] **Step 1: Establish the observable pre-change signal**
 
 ```powershell
 dotnet run --project tools/WpfBaseline/WpfBaseline.csproj -c Release -- migration/visual/baseline
 ```
 
-- [ ] **Step 2: Capture the current signal**
+- [x] **Step 2: Capture the current signal**
 
 Run: the command in Step 1.
 
-Expected: exit code 1 with `MSB1009: Project file does not exist.` and no `migration/visual/` directory.
+Expected: exit code 1 with `The provided file path does not exist: tools/WpfBaseline/WpfBaseline.csproj.` and no `migration/visual/` directory. (Observed Dec 29 at `edc217e` on SDK 10.0.405; the plan first predicted the `MSB1009` wording.)
 
-- [ ] **Step 3: Implement the minimum fix**
+- [x] **Step 3: Implement the minimum fix**
 
 `tools/WpfBaseline/WpfBaseline.csproj`:
 
@@ -83,7 +83,8 @@ Expected: exit code 1 with `MSB1009: Project file does not exist.` and no `migra
 5. Merge `new ThemesDictionary { Theme = ApplicationTheme.Light }`, `new ControlsDictionary()`, and `pack://application:,,,/SeedBomb;component/Resources/Shared.xaml`, as `src/SeedBomb.Wpf.Tests/Views/PageViewportStaTests.cs:252-264` does.
 6. For each theme in the manifest: call `DesignThemeManager.Apply(isDark, paletteId)`, then build a **fresh** service provider and `MainWindow` (step 7), run every capture, close the window.
 7. Service provider: `new ServiceCollection()`, `AddLogging()`, then invoke private static `App.ConfigureServices` by reflection (as `AboutLicenseDialogTests.cs:71-86` does), then register the fakes below so they win. Never resolve `TrayIconService`.
-8. Return 0 when every capture wrote a file; otherwise print each failure and return 1.
+8. Return 0 when every capture wrote a file; otherwise print each failure and return 1. A capture also fails when the app logged a warning or error during it, or when an error surface it did not declare is showing. A PNG under the output's theme directories that is not in the manifest is printed as `Stale:` and returns 1.
+9. Optional arguments after the output directory (added by the lead during execution): `--compare <otherDir>` compares each written PNG byte for byte with the same relative path under `<otherDir>`, also counts files that exist only there, prints `Differences: N`, and returns 4 when N is not 0. `--reverse` runs the manifest in reverse order within each theme and size, to prove no capture depends on the one before it.
 
 **Fakes** (`Fakes/`, each returns completed tasks and never touches disk, network, MSAL or Dataverse): `ISettingsService` (returns `AppSettings` with the theme currently being captured, so `SettingsViewModel` does not re-apply another one), `IConnectionProfileService`, `IAuthService`, `IDataverseConnectionService`, `IMetadataProvider`, `ILookupRecordSource`, `IRunHistoryService`, `IProfileService`, `IWpfGenerationService`, `IFileDialogService`, `IUriLauncher`. `IThirdPartyNoticeService` stays real (it reads embedded resources). `IAppNavigator` stays real: `MainWindow` casts it to `NavigationViewNavigator`.
 
@@ -133,13 +134,15 @@ Expected: exit code 1 with `MSB1009: Project file does not exist.` and no `migra
 | `dialog-licence` | `IAboutDialogService.ShowAppLicenseAsync` left open |
 | `dialog-lookup-picker` | `ILookupRecordPicker.PickAsync` with eight fake records left open |
 
-22 captures. Expected files: 22 x 2 sizes x 2 Kiln themes + 22 x 2 Notes themes = **132 PNGs**.
+24 captures. Expected files: 24 x 2 sizes x 2 Kiln themes + 24 x 2 Notes themes = **144 PNGs**. (The plan first said 22 and 132; that was a miscount of this table, found in review.)
+
+**Fidelity rule (added after review, `migration/reviews/P0-4.md`):** content the app computes (strings, metrics, enabled states, lists) must come from the app's own code path run against fakes. A value is assigned by hand only where the real path would touch disk, the clock, the network or machine-specific text, and then it copies the app's format exactly. The `run-sheet-*`, `run-summary`, `first-run` and `dialog-confirm` rows above describe the state to reach, not labels to type in.
 
 Not captured, by design: the splash window (animated, 4 s minimum), snackbars (animated), and popups that are separate windows (`ComboBox` dropdowns, context menus, tooltips). This task file is the record of those exclusions.
 
 Dialogs are awaited tasks: start the call without awaiting, drain and render, then close the dialog by cancelling its token or calling `Hide()` before the next capture.
 
-- [ ] **Step 4: Confirm the signal changed, and nothing else did**
+- [x] **Step 4: Confirm the signal changed, and nothing else did**
 
 Run: `dotnet run --project tools/WpfBaseline/WpfBaseline.csproj -c Release -- migration/visual/baseline`
 
@@ -147,7 +150,7 @@ Expected: exit code 0.
 
 Run: `(Get-ChildItem migration/visual/baseline -Recurse -Filter *.png).Count`
 
-Expected: `132`.
+Expected: `144`.
 
 Run (determinism): run the tool again into `$env:TEMP\opencode\baseline2`, then
 
@@ -167,9 +170,28 @@ Run: `git status --short`
 
 Expected: only `tools/WpfBaseline/` and `migration/visual/baseline/` are new. Then BUILD: `0 Error(s)`; WPF: `Total: 521, ... Failed: 0`.
 
-Known machine-dependent content, accepted: the .NET runtime version text on `about`, and fonts (`Segoe UI Variable` needs Windows 11). Baselines must all come from one machine; record its Windows build in the commit message body.
+Run (order independence): the tool with `--reverse --compare migration/visual/baseline` into another temp directory.
 
-- [ ] **Step 5: Commit the coherent change**
+Expected: `Differences: 0`.
+
+Known machine-dependent content, accepted: the .NET runtime version text on `about`, fonts (`Segoe UI Variable` needs Windows 11), and the Windows accent colour. `DesignThemeManager.Apply` lets WPF-UI take the system accent (`DesignThemeManager.cs:79-81`), so primary dialog buttons, `ui:Button` Primary and `ToggleSwitch` are drawn in it, not in the palette. On the baseline machine the accent is `#69797E`.
+
+Known app defect recorded in the baseline, not fixed here: the active wizard step numeral is unreadable in both Notes themes (`GeneratePage.xaml:64, 87-92`).
+
+Known values still set by hand (everything else on these captures comes from the app's code run against fakes):
+
+- `run-sheet-*`: Elapsed is overwritten with `12s` just before rendering (clock). Remaining and Throughput are the app's own results from the fixed progress.
+- `run-sheet-failed`: the run goes through the app's run path and is then stopped; headline `Failed` and the message are set by hand in the app's format with the literal path `%LOCALAPPDATA%\SeedBomb\logs`, because the app's failure path resolves the real log folder. The sheet stays open because `KeepRunSheetOpen` defaults to true. The app also shows an error snackbar here; snackbars are excluded.
+- `run-summary`: the "Finished ..." line (clock) and the run id.
+- `sign-in-error`: `SwitchError` text, so no interactive sign-in is started.
+
+Unverified against the running app: `history`. The capture lays the page out at 1600 wide and then resizes to the capture width, so `HistoryPage.OnHeaderSizeChanged` squeezes the columns to fit. Without that resize the right-hand columns (Duration, Status) were clipped, every time in the first version of the tool and intermittently in the second. The baseline therefore shows the layout the app reaches after any window resize. Whether the real app clips those columns on first navigation at 1100 wide is not known; if it does, that is an app defect the baseline does not show. Ryan to check in the real app.
+
+Observed once and not explained: one `--reverse` run during the fix round exited before printing its summary. The tool now prints unhandled dispatcher and process exceptions. Six later full runs on the final code (three by the author, three by the lead) completed with exit 0.
+
+Known remaining risk: fakes replace services by name, so a service added to `App.ConfigureServices` later stays real in this tool until someone adds a fake for it. Baselines must all come from one machine; record its Windows build in the commit message body.
+
+- [x] **Step 5: Commit the coherent change**
 
 ```bash
 git add tools/WpfBaseline migration/visual/baseline
