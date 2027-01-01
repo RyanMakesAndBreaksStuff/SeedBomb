@@ -83,7 +83,7 @@ Prepare WSL first (once): install `libsecret-1-0`, `gnome-keyring`, `seahorse` a
 
 Run on Linux and on macOS (D-3), with only `KeyringProofTests.cs` and `KeyringIdentity.cs` compiled in: APP with `-- -class "SeedBomb.App.Tests.Secrets.KeyringProofTests"`
 
-Expected: `Total: 4, ... Failed: 0` on a desktop session with an unlocked keyring. **This is the roadmap's proof that MSAL `Storage` can hold client secrets. If any of the four fails on either OS, stop the task and report to Ryan: the design below is not valid.** A failure on WSL without the setup above is an environment failure, not a design failure: finish the setup and run again. macOS: see open question Q-2 in `MIGRATION.md`.
+Expected: `Total: 4, ... Failed: 0` on a desktop session with an unlocked keyring. **This is the roadmap's proof that MSAL `Storage` can hold client secrets. If any of the four fails on either OS, stop the task and report to Ryan: the design below is not valid.** A failure on WSL without the setup above is an environment failure, not a design failure: finish the setup and run again. macOS (decision D-9): until Ryan's CI matrix exists, record the macOS run as not run and continue to Step 3 on the Linux result. The macOS proof blocks the Phase 1 exit; if it fails there, this task is reopened.
 
 - [ ] **Step 3: Implement the minimum fix**
 

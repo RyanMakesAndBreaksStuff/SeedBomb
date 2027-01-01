@@ -22,7 +22,7 @@ Source roadmap: `SeedBomb WPF to Avalonia migration plan.md` (Dec 29, 2026). All
 
 - One author at a time; agents share one working folder.
 - Three failed rounds: lead splits or rewrites the task. Five: stop and ask Ryan.
-- Ryan decides: P1-6 and P1-7 review, every phase exit, every merge, and any change to an answer under "Decisions".
+- Ryan decides: P1-6 and P1-7 review, every phase exit, every merge, the P1-5 assertion change (D-8), and any change to an answer under "Decisions".
 
 ## Commands (single owner; task files cite these names)
 
@@ -39,7 +39,7 @@ Source roadmap: `SeedBomb WPF to Avalonia migration plan.md` (Dec 29, 2026). All
 | One namespace | append `-- -namespace "<Namespace>"` to a suite command |
 | TOOL | `dotnet build tools/WpfBaseline/WpfBaseline.csproj -c Release` |
 
-Every suite prints one summary line: `<Project>  Total: N, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0`. `Total: 0` is a failure. `Skipped` is 0 unless a task file states a number (P1-7 adds tests that skip on Windows). Never use `dotnet test` as a gate.
+Every suite prints one summary line: `<Project>  Total: N, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0`. `Total: 0` is a failure. `Skipped` is 0 unless a task file states a number (P1-7 adds tests that skip on Windows; P1-8 adds one that skips off Windows, D-13). Never use `dotnet test` as a gate.
 
 ## Baseline (measured Dec 29, 2026 at `2f9faf9`, Windows 11 build 26200, SDK 10.0.405 pinned by `global.json`, runtime 10.0.16)
 
@@ -60,7 +60,7 @@ Every suite prints one summary line: `<Project>  Total: N, Errors: 0, Failed: 0,
 ## Standing rules for every task
 
 - Port rules in `AGENTS.md` apply.
-- **Existing assertions.** `AGENTS.md` forbids editing one. Phase 1 changes interfaces that existing assertions name (`ControlAppearance`, `typeof(Page)`, `ICollectionView`, WPF `Dispatcher`, `nint` handles). Where a task file lists a test line under "Mechanical test edits", the `tests` agent may change only the type or argument named there; the value asserted and the `Times` must not change. Anything else stops and goes to the lead. Ryan approved this exception (decision D-1).
+- **Existing assertions.** `AGENTS.md` forbids editing one. Phase 1 changes interfaces that existing assertions name (`ControlAppearance`, `typeof(Page)`, `ICollectionView`, WPF `Dispatcher`, `nint` handles). Where a task file lists a test line under "Mechanical test edits", the `tests` agent may make only the exact edit spelled out there; the value asserted and the `Times` must not change. Anything else stops and goes to the lead. Ryan approved this exception (decisions D-1 and D-8).
 - New public interfaces listed in a task's **Owns** line are approved by that task; any other public surface change stops and asks.
 - Files move with `git mv`, keeping their path under the project (`src/SeedBomb.Wpf/Services/X.cs` to `src/SeedBomb.App/Services/X.cs`) and their namespace.
 - `SeedBomb.App` builds with XML docs on and warnings as errors: every moved public member needs a doc comment, and a `<see cref>` to a type left in Wpf becomes `<c>TypeName</c>`.
@@ -113,18 +113,18 @@ Single lane throughout: every Phase 1 task edits `RunViewModel.cs`, `App.xaml.cs
 | D-6 | SDK pin in `global.json` | **Pin** to 10.0.x. |
 | D-7 | Bulk test-helper race | **Carry** the flake; fix on `master` outside the port. |
 
-## Open questions for Ryan (raised by the Dec 31, 2026 plan review; none is decided)
+## Decisions (Ryan, Jan 1, 2027; these answer Q-1 to Q-6 from the Dec 31, 2026 plan review)
 
-| ID | Question | Blocks |
+| ID | Decision | Answer |
 | --- | --- | --- |
-| Q-1 | D-1 says "type-only". The task files also list, under D-1, deleting a test constructor and `Dispose` (P1-4), changing `StaFact` to `Fact` and rewriting one assertion (P1-5), replacing a `ShowAsync` setup with `ConfirmAsync` (P1-2), removing unused `using` lines (P1-2, P1-3, P1-8) and changing a source path string (P1-8). Does D-1 cover the exact edit a task file spells out, with asserted values and `Times` unchanged? | P1-2 |
-| Q-2 | Until the macOS matrix exists (D-3), does an unrun macOS keyring proof block P1-7 Step 3, or only the Phase 1 exit? | P1-7 |
-| Q-3 | `tests.yml` runs Core, Bulk, Wpf and Integration; `seedbomb-publish.yml` runs Wpf only. After P1-1, the 106 tests moved to `SeedBomb.App.Tests` run in no workflow, and more move in P1-8. Agents cannot edit `.github/`. When does Ryan add APP to both workflows? | Phase 1 exit |
-| Q-4 | Task gates use `git grep`, `git ls-files` and `dotnet list`, and P1-1 and P1-8 run a PowerShell move loop. `opencode.jsonc` allows none of these for `lead`, `csharp` or `tests`. Allow them, or does Ryan run those steps? | P1-1 |
-| Q-5 | MSAL cannot detect a closed browser tab, so an abandoned interactive sign-in never returns and holds the session gate. This is true in the WPF app today. Add a timeout in Phase 1, or leave it for Phase 2 (P1-6 leaves it)? | none |
-| Q-6 | P1-8 moves `AppPathsTests.cs` to `SeedBomb.App.Tests`. `Failed_legacy_move_keeps_using_the_legacy_folder_and_says_so` relies on an open file handle blocking a folder rename, which only Windows does, so it is expected to fail on Linux and macOS (not run there yet). Keep the file in Wpf.Tests, or skip that test off Windows? | Phase 1 exit |
+| D-8 (Q-1) | Scope of the D-1 exception | **The exact edit a task file spells out under "Mechanical test edits"**, with asserted values and `Times` unchanged. This covers removing a test constructor and `Dispose` (P1-4), `StaFact` to `Fact` (P1-5), `ShowAsync` to `ConfirmAsync` setups (P1-2), unused `using` lines and the source path string (P1-8). One carve-out: the P1-5 change to the assertions at `RuleColumnCatalogTests.cs:48-50` needs Ryan to read its before and after text before P1-5 is committed. |
+| D-9 (Q-2) | macOS keyring proof not yet run | **Does not block P1-7 Step 3.** P1-7 goes ahead on the Linux (WSL) proof, with macOS recorded as not run. The macOS proof blocks the Phase 1 exit and merge. |
+| D-10 (Q-3) | APP suite in CI | **Ryan adds APP to `tests.yml` and `seedbomb-publish.yml` with the P1-1 commit**, before the branch is first pushed. The macOS and Linux matrix (D-3) goes in the same `tests.yml` edit. |
+| D-11 (Q-4) | Shell commands the gates need | **`git grep`, `git ls-files` and `dotnet list` are allowed for `csharp` and `tests`** (`opencode.jsonc`). **The lead runs the PowerShell move loops** in P1-1 and P1-8 and checks `git status` after each. |
+| D-12 (Q-5) | Abandoned interactive sign-in | **Left for Phase 2.** Phase 1 does not add a timeout. |
+| D-13 (Q-6) | `AppPathsTests.cs` | **Moves to `SeedBomb.App.Tests` in P1-8.** `Failed_legacy_move_keeps_using_the_legacy_folder_and_says_so` gains one first line that skips it off Windows; its assertions do not change. |
 
 ## Phase exits
 
 - **Phase 0:** BUILD clean; CORE, INTEG, WPF green at the baseline totals; baselines committed under `migration/visual/baseline/`; Ryan approves this task list.
-- **Phase 1:** WPF app behaves as before (Ryan's manual pass: sign in, generate a small run, history, settings theme switch); `git grep -nE "System\.Windows|Wpf\.Ui" -- src/SeedBomb.App` prints nothing; APP green on Windows, macOS and Linux (D-3).
+- **Phase 1:** WPF app behaves as before (Ryan's manual pass: sign in, generate a small run, history, settings theme switch); `git grep -nE "System\.Windows|Wpf\.Ui" -- src/SeedBomb.App` prints nothing; APP green on Windows, macOS and Linux (D-3, D-9); APP runs in both workflows (D-10).

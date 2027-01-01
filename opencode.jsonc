@@ -83,6 +83,10 @@
         { "action": "shell", "resource": "git status *", "effect": "allow" },
         { "action": "shell", "resource": "git diff *", "effect": "allow" },
         { "action": "shell", "resource": "git mv *", "effect": "allow" },
+        // Decision D-11: read-only commands the task gates use.
+        { "action": "shell", "resource": "git grep *", "effect": "allow" },
+        { "action": "shell", "resource": "git ls-files *", "effect": "allow" },
+        { "action": "shell", "resource": "dotnet list *", "effect": "allow" },
         { "action": "shell", "resource": "dotnet build *", "effect": "allow" },
         { "action": "shell", "resource": "dotnet restore *", "effect": "allow" },
         { "action": "shell", "resource": "dotnet run --project *", "effect": "allow" },
@@ -104,6 +108,10 @@
         { "action": "shell", "resource": "git status *", "effect": "allow" },
         { "action": "shell", "resource": "git diff *", "effect": "allow" },
         { "action": "shell", "resource": "git mv *", "effect": "allow" },
+        // Decision D-11: read-only commands the task gates use.
+        { "action": "shell", "resource": "git grep *", "effect": "allow" },
+        { "action": "shell", "resource": "git ls-files *", "effect": "allow" },
+        { "action": "shell", "resource": "dotnet list *", "effect": "allow" },
         { "action": "shell", "resource": "dotnet build *", "effect": "allow" },
         { "action": "shell", "resource": "dotnet restore *", "effect": "allow" },
         { "action": "shell", "resource": "dotnet run --project *", "effect": "allow" },

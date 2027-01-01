@@ -393,7 +393,7 @@ The selection is kept while its column passes the search and chip filter, includ
 - `ItemContainerStyle`: keep the existing setters and template. Add a `DataTrigger` on the item being a header (bind `{Binding}` through the new `IsColumnGroupHeaderConverter`) that sets `Focusable=False`, removes the hover and selected visuals, and sets `IsEnabled=True` and `ToolTip={x:Null}`. Both setters are required: the existing `IsSelectable` and `DisabledReason` bindings (`:135-136`) have no such property on a header, and `RulesPageStaTests` asserts that no binding error is captured. A header must never become `SelectedItem`. Phase 2 must re-create the header guard in the Avalonia item container setup (Avalonia has no `DataTrigger` or container style selector).
 - `RuleColumnListControl.xaml.cs`: delete `_collapsedGroups` and the four header handlers (`:11-37`).
 
-**Mechanical test edits** (D-1):
+**Mechanical test edits** (D-1, D-8). Ryan reads the before and after text of `RuleColumnCatalogTests.cs:48-50` before the commit (D-8):
 
 - `RuleColumnCatalogTests.cs:13-69`: `catalog.ColumnsView!.Groups!.Cast<CollectionViewGroup>()` becomes `catalog.ColumnsView!.Groups`; `(string)g.Name` becomes `g.Name`; `group.Items.Cast<PickerColumn>()` becomes `group.Items`; top-level enumeration of the view becomes `ColumnsView.Rows.OfType<PickerColumn>()`. Expected group names and item orders unchanged. Drop `[Collection("StaUi")]` and change `StaFact` to `Fact` on this class only.
 - `RulesPageStaTests.cs:649-651` (`GroupHeader`): find the `ToggleButton` whose `DataContext is ColumnGroupHeader { Name: var n }` with that name.

@@ -2,6 +2,8 @@
 
 **Authors:** csharp (Steps 1 to 4), tests (test moves in Step 3). Commands and rules: see `migration/MIGRATION.md`. Step 3e uses the `csharp` edit grant from decision D-4.
 
+The lead runs the two `git mv` loops in Step 3 and checks `git status` after each (decision D-11).
+
 **Owns:** the two new projects, their references and `InternalsVisibleTo`, and the list of 46 moved source files and 9 moved test files.
 
 **Files:**
