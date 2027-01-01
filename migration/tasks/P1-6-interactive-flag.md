@@ -1,6 +1,6 @@
 ### Task P1-6: Sign-in takes an explicit `interactive` flag; a zero window handle no longer means "silent"
 
-**Authors:** tests (Step 1), csharp (Step 3). **Ryan reviews the diff before the commit.** Commands and rules: see `migration/MIGRATION.md`. Needs decision D-1.
+**Authors:** tests (Step 1, and the `tools/WpfBaseline` edits in Step 3), csharp (the rest of Step 3). **Ryan reviews the diff before the commit.** Commands and rules: see `migration/MIGRATION.md`. Needs decision D-1.
 
 **Owns:** the `IAuthService` sign-in signatures, the meaning of `interactive`, and moving `IAuthService` and `ProfileAuthService` to `SeedBomb.App`.
 
@@ -11,6 +11,7 @@
 - Modify: `src/SeedBomb.App/SeedBomb.App.csproj` — MSAL package references
 - Modify: `IAuthService.cs:11-12, 20-24, 30, 38-42`; `ProfileAuthService.cs:147, 154, 163, 172, 181, 187, 207, 211, 333, 354, 362, 616-620`
 - Modify: `src/SeedBomb.Wpf/App.xaml.cs:67, 77`; `ViewModels/ConnectionManagerViewModel.cs:208, 387`
+- Modify: `tools/WpfBaseline/Fakes/Auth.cs:13, 15, 18, 25`; `tools/WpfBaseline/Captures.cs:96` — not in `SeedBomb.slnx`, so BUILD does not catch them
 - Modify: test files listed under "Mechanical test edits"
 - Signal: three new tests in `ProfileAuthServiceTests.cs`
 
@@ -18,13 +19,13 @@
 
 - [ ] **Step 1: Establish the observable pre-change signal**
 
-Add to `src/SeedBomb.Wpf.Tests/ProfileAuthServiceTests.cs` (before it moves), reusing the arrangement of the existing interactive test at `:602-635` (`AcquireInteractiveOverride` at `:623`, an OAuth profile with no `HomeAccountId`):
+Add to `src/SeedBomb.Wpf.Tests/ProfileAuthServiceTests.cs` (before it moves), reusing the arrangement of the existing interactive test `Cancellation_DuringPostCommitPersistence_StillReturnsSuccess` at `:588-641` (`AcquireInteractiveOverride` at `:623`, an OAuth profile with no `HomeAccountId`):
 
 ```csharp
     [Fact]
     public async Task Interactive_sign_in_prompts_even_with_no_window_handle()
     {
-        // Arrange exactly as the test at :602, then:
+        // Arrange exactly as the test at :588, then:
         var prompted = 0;
         service.AcquireInteractiveOverride = (_, _, hwnd, _) =>
         {
@@ -45,7 +46,7 @@ Add to `src/SeedBomb.Wpf.Tests/ProfileAuthServiceTests.cs` (before it moves), re
         var result = await service.SignInAsync(profile, interactive: false, new nint(1), TestContext.Current.CancellationToken);
         Assert.Equal(0, prompted);
         Assert.False(result.Succeeded);
-        Assert.Equal("No cached session. Please sign in.", result.ErrorMessage);
+        Assert.Equal("No cached session. Please sign in.", result.Error);
     }
 
     [Fact]
@@ -56,11 +57,11 @@ Add to `src/SeedBomb.Wpf.Tests/ProfileAuthServiceTests.cs` (before it moves), re
         service.AcquireInteractiveOverride = (_, _, _, _) => { prompted++; return Task.FromResult(FakeResult()); };
         var result = await service.SignInAsync(profile, interactive: false, new nint(1), TestContext.Current.CancellationToken);
         Assert.Equal(0, prompted);
-        Assert.Equal("Session expired. Please sign in again.", result.ErrorMessage);
+        Assert.Equal("Session expired. Please sign in again.", result.Error);
     }
 ```
 
-`service`, `profile` and `FakeResult()` stand for the local arrangement the neighbouring tests already build; the tests agent writes them out in full in each method using the same helpers as `:602-635` and `:551-569`, and uses the `AuthResult` member names declared in `Services/Auth/AuthResult.cs`.
+`service`, `profile` and `FakeResult()` stand for the local arrangement the neighbouring tests already build; the tests agent writes them out in full in each method using the same helpers as `:588-641` and `:551-569`, and uses the `AuthResult` member names declared in `Services/Auth/AuthResult.cs`.
 
 - [ ] **Step 2: Capture the current signal**
 
@@ -85,7 +86,7 @@ Expected: fails with `error CS1739: The best overload for 'SignInAsync' does not
     /// True allows a sign-in prompt. False is silent only: a missing or expired session comes back
     /// as a failed <see cref="AuthResult"/>.
     /// </param>
-    /// <param name="parentHwnd">Optional native window to parent the prompt to. Zero means none; it never changes whether a prompt is shown.</param>
+    /// <param name="parentHwnd">Optional native window to parent the prompt to. Zero means none; it never changes whether a prompt is shown. Ignored when MSAL uses the system browser, which is the default on .NET.</param>
     /// <param name="ct">Cancellation token.</param>
     Task<AuthResult> SignInAsync(bool interactive, nint parentHwnd = 0, CancellationToken ct = default);
 
@@ -133,12 +134,21 @@ Client-secret and certificate sign-in (`SignInAppOnlyAsync`, `:413-447`) ignore 
                 result = await auth.SignInAsync(interactive: false);
 
 // ConnectionManagerViewModel.cs:208
-    await _auth.SignInAsync(profile, interactive: true, ParentHwnd, ct)
+    await _authService.SignInAsync(profile, interactive: true, ParentHwnd)
 // ConnectionManagerViewModel.cs:387
-    await _auth.TryConnectAsync(profile, interactive: true, ParentHwnd, ct)
+    await _authService.TryConnectAsync(EditingProfile, interactive: true, ParentHwnd)
+
+// tools/WpfBaseline/Captures.cs:96 (silent, as at startup)
+        var result = Renderer.Complete(auth.SignInAsync(interactive: false));
+
+// tools/WpfBaseline/Fakes/Auth.cs:13, 15, 18, 25 (bodies otherwise unchanged)
+    public async Task<AuthResult> SignInAsync(bool interactive, nint parentHwnd = 0, CancellationToken ct = default) =>
+            ? await SignInAsync(profile, interactive, parentHwnd, ct)
+    public Task<AuthResult> SignInAsync(ConnectionProfile profile, bool interactive, nint parentHwnd = 0, CancellationToken ct = default)
+    public Task<AuthResult> TryConnectAsync(ConnectionProfile profile, bool interactive, nint parentHwnd = 0, CancellationToken ct = default) =>
 ```
 
-Keep each call's existing result handling and token argument exactly; only the argument list changes. Behaviour change, intended: a sign-in requested before `MainWindow` has loaded (handle still zero) now prompts instead of silently failing.
+Keep each call's existing result handling and token argument exactly; only the argument list changes. Behaviour change, intended: a sign-in requested before `MainWindow` has loaded (handle still zero) now prompts instead of silently failing. MSAL cannot detect a closed browser tab, so an abandoned system-browser sign-in never completes; Phase 2 must pass a cancellable or timed token here.
 
 **Mechanical test edits** (D-1; insert the flag, change nothing else):
 
@@ -160,9 +170,9 @@ Run: `git grep -n "nint.Zero" -- src/SeedBomb.App/Services/Auth src/SeedBomb.Wpf
 
 Expected: only the `parentHwnd != nint.Zero` line in `AcquireInteractiveAsync`.
 
-Run: BUILD, WPF, APP.
+Run: BUILD, TOOL, WPF, APP.
 
-Expected: `0 Error(s)`; `SeedBomb.Wpf.Tests  Total: 415` (447 - 32); `SeedBomb.App.Tests  Total: 141` (106 + 32 + 3); `Failed: 0`.
+Expected: `0 Error(s)` from both builds; `SeedBomb.Wpf.Tests  Total: 418` (450 - 32); `SeedBomb.App.Tests  Total: 141` (106 + 32 + 3); `Failed: 0`.
 
 Review gate: the lead sends Ryan `git diff --stat` and the full diff of `IAuthService.cs`, `ProfileAuthService.cs`, `App.xaml.cs` and `ConnectionManagerViewModel.cs`. Ryan then checks by hand, against SeedBombProving with an OAuth profile: cold start with a cached session signs in with no prompt; cold start after "Sign out" shows the sign-in overlay with no prompt; the overlay's button prompts.
 
@@ -171,6 +181,6 @@ Review gate: the lead sends Ryan `git diff --stat` and the full diff of `IAuthSe
 Only after Ryan approves:
 
 ```bash
-git add src/SeedBomb.App src/SeedBomb.App.Tests src/SeedBomb.Wpf src/SeedBomb.Wpf.Tests
+git add src/SeedBomb.App src/SeedBomb.App.Tests src/SeedBomb.Wpf src/SeedBomb.Wpf.Tests tools/WpfBaseline
 git commit -m "Give sign-in an explicit interactive flag"
 ```

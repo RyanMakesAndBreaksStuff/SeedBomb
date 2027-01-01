@@ -1,6 +1,6 @@
 ### Task P1-3: View models navigate by `AppPage` and get lifecycle calls through `IPageLifecycle`
 
-**Authors:** tests (Step 1), csharp (Step 3). Commands and rules: see `migration/MIGRATION.md`. Needs decision D-1.
+**Authors:** tests (Step 1, and the `tools/WpfBaseline` edits in Step 3), csharp (the rest of Step 3). Commands and rules: see `migration/MIGRATION.md`. Needs decision D-1.
 
 **Owns:** `AppPage`, `IAppNavigator.Navigate(AppPage)`, `IPageLifecycle`, the enum-to-page-type map, and the rule that a WPF page forwards WPF-UI navigation callbacks to its view model.
 
@@ -13,6 +13,7 @@
 - Modify: `src/SeedBomb.Wpf/ViewModels/{Generate,History,Profiles,RuleEditor,Run}ViewModel.cs`, `GenerateProfileBridge.cs` — 11 call sites and `ReturnPage` uses
 - Modify: `src/SeedBomb.Wpf/Views/Pages/{Generate,Profiles,History,Settings,About}Page.xaml.cs` — forward lifecycle
 - Modify: `src/SeedBomb.Wpf/Views/Windows/MainWindow.xaml.cs:58`
+- Modify: `tools/WpfBaseline/Captures.cs:121` — navigation helper (the tool is not in `SeedBomb.slnx`, so BUILD does not compile it)
 - Create: `src/SeedBomb.Wpf.Tests/Views/PageLifecycleStaTests.cs`, `src/SeedBomb.Wpf.Tests/NavigationViewNavigatorTests.cs`
 - Modify: test files listed under "Mechanical test edits"
 - Signal: the two new test files
@@ -24,6 +25,7 @@
 ```csharp
 using SeedBomb.Services.Navigation;
 using SeedBomb.Views.Pages;
+using Xunit;
 
 namespace SeedBomb.Wpf.Tests;
 
@@ -110,7 +112,7 @@ public interface IPageLifecycle
 
 `IAppNavigator.cs`: `void Navigate(Type pageType);` becomes `void Navigate(AppPage page);` with the doc comment updated. `RulesNavigationRequest.ReturnPage`: `Type?` becomes `AppPage?`; its "Null means ProfilesPage" comment becomes "Null means Profiles".
 
-`NavigationViewNavigator.cs`:
+`NavigationViewNavigator.cs` (keeps `using Wpf.Ui.Controls;`, adds `using SeedBomb.Views.Pages;`):
 
 ```csharp
     /// <inheritdoc />
@@ -133,7 +135,7 @@ public interface IPageLifecycle
 
 `ViewModelBase.cs`: `using Wpf.Ui.Abstractions.Controls;` becomes `using SeedBomb.Services.Navigation;`; `INavigationAware` becomes `IPageLifecycle`; the summary says "so the host page can forward lifecycle calls". Method names and bodies do not change.
 
-**Forwarding.** `GeneratePage`, `ProfilesPage`, `HistoryPage`, `SettingsPage` and `AboutPage` each add `Wpf.Ui.Abstractions.Controls.INavigationAware` to the class and these two members (`RulesPage` and `ConnectionsPage` already implement it and do not change):
+**Forwarding.** `GeneratePage`, `ProfilesPage`, `HistoryPage`, `SettingsPage` and `AboutPage` each add `using SeedBomb.Services.Navigation;`, `Wpf.Ui.Abstractions.Controls.INavigationAware` on the class, and these two members (`RulesPage` and `ConnectionsPage` already implement it and do not change):
 
 ```csharp
     /// <inheritdoc />
@@ -145,9 +147,11 @@ public interface IPageLifecycle
         DataContext is IPageLifecycle vm ? vm.OnNavigatedFromAsync() : Task.CompletedTask;
 ```
 
-**Call sites** (`typeof(XPage)` becomes `AppPage.X`): `MainWindow.xaml.cs:58`; `GenerateViewModel.cs:845, 910, 915`; `ProfilesViewModel.cs:494, 572`; `HistoryViewModel.cs:220`; `RunViewModel.cs:852`; `RuleEditorViewModel.cs:774` (`_returnPage ?? AppPage.Profiles`), `:874`, `:904` (`_returnPage is { } page` then `Navigate(page)`), `:62` (field type `AppPage?`), `:197` (`_returnPage == AppPage.Generate`); `GenerateProfileBridge.cs:84`. Remove `using SeedBomb.Views.Pages;` from those six view-model files. `MainWindow.xaml.cs:172` (`RootNavigation.Navigate(typeof(GeneratePage))`) and the overlay `is not ConnectionsPage` checks stay: they are view code.
+**Call sites** (`typeof(XPage)` becomes `AppPage.X`): `MainWindow.xaml.cs:58`; `GenerateViewModel.cs:845, 910, 915`; `ProfilesViewModel.cs:494, 572`; `HistoryViewModel.cs:220`; `RunViewModel.cs:852`; `RuleEditorViewModel.cs:774` (`_returnPage ?? AppPage.Profiles`), `:874`, `:904` (`_returnPage is { } page` then `Navigate(page)`), `:62` (field type `AppPage?`), `:197` (`_returnPage == AppPage.Generate`); `GenerateProfileBridge.cs:84`. Remove `using SeedBomb.Views.Pages;` from those six view-model files. `MainWindow.xaml.cs:172` (`RootNavigation.Navigate(typeof(GeneratePage))`) and the overlay `is not ConnectionsPage` checks stay: they are view code. `tools/WpfBaseline/Captures.cs:121` differs because `T` is a page type, not an `AppPage`: `_navigator.Navigate(typeof(T));` becomes `_navigator.Control?.Navigate(typeof(T));` (`_navigator` is a `NavigationViewNavigator`, whose `Control` is the live `NavigationView`).
 
-**Mechanical test edits** (D-1): in `ProfilesPageHandoffTests.cs:102`, `RuleEditorViewModelTests.cs:262, 279, 405, 414, 422, 433, 439, 451, 472, 487, 496, 1420`, `ProfilesViewModelPageTests.cs:125`: `typeof(GeneratePage)` becomes `AppPage.Generate`, `It.IsAny<Type>()` becomes `It.IsAny<AppPage>()`. `Times` unchanged. `AboutNavigationTests.cs` reads `MainWindow.xaml` text and does not change.
+**Mechanical test edits** (D-1): in `ProfilesPageHandoffTests.cs:102`, `RuleEditorViewModelTests.cs:262, 279, 405, 414, 422, 433, 439, 451, 472, 487, 496, 1420`, `ProfilesViewModelPageTests.cs:125`: `typeof(GeneratePage)` becomes `AppPage.Generate`, `It.IsAny<Type>()` becomes `It.IsAny<AppPage>()`. At `RuleEditorViewModelTests.cs:364` the parameter type `Type?` becomes `AppPage?` (`:374` `ReturnPage = returnPage,` then compiles unchanged). `Times` unchanged. `AboutNavigationTests.cs` reads `MainWindow.xaml` text and does not change.
+
+After these edits, remove `using SeedBomb.Views.Pages;` from `GenerateViewModelStepTests.cs:16`, `ProfilesPageHandoffTests.cs:13`, `ProfilesViewModelPageTests.cs:5` and `RuleEditorViewModelTests.cs:11`: none of the four uses anything else from that namespace.
 
 - [ ] **Step 4: Confirm the signal changed, and nothing else did**
 
@@ -163,13 +167,13 @@ Run: `git grep -nE "Views\.Pages|typeof\(\w+Page\)|Wpf\.Ui" -- src/SeedBomb.Wpf/
 
 Expected: no output.
 
-Run: BUILD, WPF, APP.
+Run: BUILD, WPF, APP, TOOL.
 
-Expected: `0 Error(s)`; `SeedBomb.Wpf.Tests  Total: 433` (423 + 10); `SeedBomb.App.Tests  Total: 106`; `Failed: 0`.
+Expected: `0 Error(s)`; `SeedBomb.Wpf.Tests  Total: 433` (423 + 10); `SeedBomb.App.Tests  Total: 106`; `Failed: 0`; TOOL prints `0 Warning(s)`, `0 Error(s)`.
 
 - [ ] **Step 5: Commit the coherent change**
 
 ```bash
-git add src/SeedBomb.App/Services/Navigation src/SeedBomb.Wpf src/SeedBomb.Wpf.Tests
+git add src/SeedBomb.App/Services/Navigation src/SeedBomb.Wpf src/SeedBomb.Wpf.Tests tools/WpfBaseline/Captures.cs
 git commit -m "Navigate by AppPage and forward page lifecycle to view models"
 ```

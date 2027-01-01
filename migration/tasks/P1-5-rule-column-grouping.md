@@ -2,15 +2,17 @@
 
 **Authors:** tests (Step 1), csharp (Step 3). Commands and rules: see `migration/MIGRATION.md`. Needs decision D-1.
 
-**Owns:** `RuleColumnView`, `ColumnGroupHeader`, the grouping, sort and filter rules, and collapsed-group state (moved from code-behind into the view). Public surface change approved here: `RuleColumnCatalog.ColumnsView` and `RuleEditorViewModel.ColumnsView` change type from `ICollectionView?` to `RuleColumnView?`.
+**Owns:** `RuleColumnView`, `ColumnGroupHeader`, `ColumnGroup`, `IsColumnGroupHeaderConverter`, the grouping, sort and filter rules, and collapsed-group state (moved from code-behind into `RuleColumnCatalog`, which passes it to each view it creates). Public surface change approved here: `RuleColumnCatalog.ColumnsView` and `RuleEditorViewModel.ColumnsView` change type from `ICollectionView?` to `RuleColumnView?`.
 
 **Files:**
 
 - Create: `src/SeedBomb.Wpf/ViewModels/RuleColumnView.cs` — the grouped list (moves to App in P1-8)
-- Modify: `src/SeedBomb.Wpf/ViewModels/RuleColumnCatalog.cs:5, 20-21, 96-127`
-- Modify: `src/SeedBomb.Wpf/ViewModels/RuleEditorViewModel.cs:217, 233, 741-742, 754-755, 1013`
+- Modify: `src/SeedBomb.Wpf/ViewModels/RuleColumnCatalog.cs:5, 15, 20-21, 96-127`
+- Create: `src/SeedBomb.Wpf/Converters/IsColumnGroupHeaderConverter.cs` — true when the bound row is a `ColumnGroupHeader`
+- Modify: `src/SeedBomb.Wpf/Resources/Shared.xaml:16` — register the converter as `IsColumnGroupHeaderConverter`, beside the others
+- Modify: `src/SeedBomb.Wpf/ViewModels/RuleEditorViewModel.cs:217, 233, 238-240, 711-712, 741-742, 754-755, 1013`
 - Modify: `src/SeedBomb.Wpf/Views/Controls/RuleColumnListControl.xaml:51-165`, `RuleColumnListControl.xaml.cs:11-37`
-- Modify: `src/SeedBomb.Wpf.Tests/RuleColumnCatalogTests.cs:13-69`, `Views/RulesPageStaTests.cs:207-226, 649-651`
+- Modify: `src/SeedBomb.Wpf.Tests/RuleColumnCatalogTests.cs:13-69`, `Views/RulesPageStaTests.cs:207-226, 609-618, 649-651` (plus three new tests)
 - Create: `src/SeedBomb.Wpf.Tests/RuleColumnViewTests.cs`
 - Signal: `src/SeedBomb.Wpf.Tests/RuleColumnViewTests.cs`
 
@@ -22,6 +24,7 @@
 
 ```csharp
 using SeedBomb.ViewModels;
+using Xunit;
 
 namespace SeedBomb.Wpf.Tests;
 
@@ -134,6 +137,72 @@ public class RuleColumnViewTests
 }
 ```
 
+`Five_thousand_columns_refresh_in_under_50_ms` measures the view rebuild only, not bound-list UI cost, since nothing subscribes to the collection.
+
+Add to `src/SeedBomb.Wpf.Tests/Views/RulesPageStaTests.cs`, after `ColumnGroups_CollapseOnHeaderClick_AndStayCollapsedAcrossRefresh`. These are STA tests because only the real `ListBox` writes `null` back through the two-way `SelectedItem` binding when `Rows` is cleared:
+
+```csharp
+    [StaFact]
+    public void SearchChange_KeepsSelectedColumnAndUnsavedDraft()
+    {
+        var (_, vm) = LoadRulesPageForProfileOnSta();
+        var selected = SelectNameAndEditDraft(vm);
+
+        vm.SearchText = "na";
+        Flush();
+
+        Assert.Equal(selected, vm.SelectedColumn);
+        Assert.Equal("unsaved", vm.ConstantText);
+        Assert.Empty(CapturedBindingErrors);
+    }
+
+    [StaFact]
+    public void ChipChange_KeepsSelectedColumnAndUnsavedDraft()
+    {
+        var (_, vm) = LoadRulesPageForProfileOnSta(nameRequired: true);
+        var selected = SelectNameAndEditDraft(vm);
+
+        vm.SetColumnFilterModeCommand.Execute(vm.ColumnFilterModes.Single(m => m.Key == "Required"));
+        Flush();
+
+        Assert.Equal(selected, vm.SelectedColumn);
+        Assert.Equal("unsaved", vm.ConstantText);
+        Assert.Empty(CapturedBindingErrors);
+    }
+
+    [StaFact]
+    public void CollapsingTheSelectedGroup_KeepsSelectedColumnAndUnsavedDraft()
+    {
+        var (page, vm) = LoadRulesPageForProfileOnSta();
+        var selected = SelectNameAndEditDraft(vm);
+        var list = FindVisualChildren<ListBox>(page).Single(l => l.Items.OfType<ColumnGroupHeader>().Any());
+
+        InvokeClick(GroupHeader(page, "Unmapped"));
+        Flush();
+        Assert.DoesNotContain(selected, list.Items.Cast<object>());
+        Assert.Equal(selected, vm.SelectedColumn);
+        Assert.Equal("unsaved", vm.ConstantText);
+
+        InvokeClick(GroupHeader(page, "Unmapped"));
+        Flush();
+        Assert.Equal(selected, list.SelectedItem); // the highlight comes back with the row
+        Assert.Equal("unsaved", vm.ConstantText);
+        Assert.Empty(CapturedBindingErrors);
+    }
+
+    private static PickerColumn SelectNameAndEditDraft(RuleEditorViewModel vm)
+    {
+        var column = vm.SettableColumns.Single(c => c.LogicalName == "name");
+        vm.SelectedColumn = column;
+        vm.SelectedOp = "constant";
+        vm.ConstantText = "unsaved";
+        Flush();
+        return column;
+    }
+```
+
+`LoadRulesPageForProfileOnSta` (`:609`) gains an optional `bool nameRequired = false`; when true it sets `name.RequiredLevel = new AttributeRequiredLevelManagedProperty(AttributeRequiredLevel.ApplicationRequired)`, so the column passes the Required chip.
+
 - [ ] **Step 2: Capture the current signal**
 
 Run: `dotnet build src/SeedBomb.Wpf.Tests/SeedBomb.Wpf.Tests.csproj -c Release`
@@ -177,17 +246,20 @@ public sealed class RuleColumnView : INotifyPropertyChanged
 {
     private readonly IReadOnlyList<PickerColumn> _source;
     private readonly Func<PickerColumn, bool> _matches;
-    private readonly HashSet<string> _collapsed = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _collapsed;
 
     /// <summary>Creates the view and builds it once.</summary>
     /// <param name="source">Live column list; re-read on every <see cref="Refresh"/>.</param>
     /// <param name="matches">Search and chip filter; re-evaluated on every <see cref="Refresh"/>.</param>
-    public RuleColumnView(IReadOnlyList<PickerColumn> source, Func<PickerColumn, bool> matches)
+    /// <param name="collapsed">Collapsed group names, owned by the caller so they outlive this view. Null starts with every group expanded.</param>
+    public RuleColumnView(
+        IReadOnlyList<PickerColumn> source, Func<PickerColumn, bool> matches, HashSet<string>? collapsed = null)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(matches);
         _source = source;
         _matches = matches;
+        _collapsed = collapsed ?? new(StringComparer.Ordinal);
         Refresh();
     }
 
@@ -246,6 +318,10 @@ public sealed class RuleColumnView : INotifyPropertyChanged
 ```csharp
     // :5 — delete `using System.Windows.Data;`. `using System.ComponentModel;` goes too if unused.
 
+    // beside _filterKey (:15)
+    // Owned here, not by the view: BindView creates a new view on every metadata load or retry.
+    private readonly HashSet<string> _collapsedGroups = new(StringComparer.Ordinal);
+
     // :20-21
     /// <summary>Grouped view. Null until a profile-driven metadata load binds it.</summary>
     public RuleColumnView? ColumnsView { get; private set; }
@@ -255,7 +331,7 @@ public sealed class RuleColumnView : INotifyPropertyChanged
     public void BindView(Predicate<PickerColumn> matches)
     {
         ArgumentNullException.ThrowIfNull(matches);
-        ColumnsView = new RuleColumnView(_allColumns, c => matches(c));
+        ColumnsView = new RuleColumnView(_allColumns, c => matches(c), _collapsedGroups);
     }
 
     // :112-127
@@ -263,25 +339,58 @@ public sealed class RuleColumnView : INotifyPropertyChanged
     public void ApplyGrouping() => ColumnsView?.Refresh();
 ```
 
-`Clear()` still sets `ColumnsView = null`. `RuleEditorViewModel.cs:217` becomes `public RuleColumnView? ColumnsView => _catalog.ColumnsView;`. Every `ColumnsView?.Refresh()` (`:233, :742, :755, :1013`) stays as written; the `_catalog.ApplyGrouping()` calls just before `:742` and `:755` become redundant and are deleted. Add to `RuleEditorViewModel`:
+`Clear()` still sets `ColumnsView = null` and leaves `_collapsedGroups` alone. `RuleEditorViewModel.cs:217` becomes `public RuleColumnView? ColumnsView => _catalog.ColumnsView;`. The `_catalog.ApplyGrouping()` calls just before `:742` and `:755` become redundant and are deleted.
+
+`Rows.Clear()` makes the bound `ListBox` write `null` into `SelectedColumn`, and `OnSelectedColumnChanged` (`:238-240`) would then discard the unsaved rule draft. So every rebuild goes through one helper, `RebuildRows`:
+
+- `:233, :742, :755, :1013`: `ColumnsView?.Refresh();` becomes `RebuildRows(() => ColumnsView?.Refresh());`.
+- `:711-712` (a metadata load or retry binds a new view, so the list gets a new `Rows`): `RebuildRows(() => { _catalog.BindView(MatchesColumnFilter); OnPropertyChanged(nameof(ColumnsView)); });`.
+- The lines after them that set `SelectedColumn` (`:716, :744, :1014`) stay as written. They run with the flag clear, so a column whose mapped state flipped still reloads its committed rule.
+- `OnSelectedColumnChanged` starts with `if (_rebuildingRows) return;`.
+
+The selection is kept while its column passes the search and chip filter, including when the column sits inside a collapsed group: collapsing hides the row but must not lose the draft. Only a column that is filtered out is deselected, which loads the blank draft as today (after a metadata load or a rule save or delete, `:716` and `:1014` then select it again by name, as today). Add to `RuleEditorViewModel`:
 
 ```csharp
     /// <summary>Collapses or expands a column group without losing the selected column.</summary>
     [RelayCommand]
     private void ToggleColumnGroup(string groupName)
     {
+        RebuildRows(() => ColumnsView?.Toggle(groupName));
+    }
+
+    private bool _rebuildingRows;
+
+    // The bound list writes null into SelectedColumn when its rows are cleared. Keep the selection
+    // and the unsaved draft unless the column no longer passes the filter.
+    private void RebuildRows(Action rebuild)
+    {
         var selected = SelectedColumn;
-        ColumnsView?.Toggle(groupName);
-        SelectedColumn = selected;
+        _rebuildingRows = true;
+        try
+        {
+            rebuild();
+            SelectedColumn = null; // forces a change, so the list highlights a row that just reappeared
+            SelectedColumn = selected;
+        }
+        finally
+        {
+            _rebuildingRows = false;
+        }
+
+        // Groups, not Rows: a column inside a collapsed group is still present. By name, because
+        // ResetFromMetadata rebuilds the records.
+        if (selected is not null && ColumnsView is { } view
+            && !view.Groups.Any(g => g.Items.Any(c => c.LogicalName == selected.LogicalName)))
+            SelectedColumn = null;
     }
 ```
 
 **XAML** (`RuleColumnListControl.xaml`), behaviour to keep exactly:
 
 - Empty text: the `DataTrigger` at `:58` binds `ColumnsView.IsEmpty, TargetNullValue=True` (unchanged path; the type now provides `IsEmpty`).
-- `ListBox ItemsSource="{Binding ColumnsView.Rows}"`; delete `<ListBox.GroupStyle>` (`:71-121`) and `VirtualizingPanel.IsVirtualizingWhenGrouping`. Keep `IsVirtualizing="True"`, `VirtualizationMode="Recycling"`, `ScrollUnit="Pixel"`.
-- Two implicit `DataTemplate`s in `ListBox.Resources`: `DataType="{x:Type vm:PickerColumn}"` takes the existing item template (`:167-227`) unchanged; `DataType="{x:Type vm:ColumnGroupHeader}"` is a `ToggleButton` with the existing header template (`:83-104`: chevron `ChevronDown16` expanded, `ChevronRight16` collapsed, `DG.GroupLabel` text), `IsChecked="{Binding IsExpanded, Mode=OneWay}"`, text `{Binding Label}`, `AutomationProperties.Name="{Binding Name}"`, `Command="{Binding DataContext.ToggleColumnGroupCommand, RelativeSource={RelativeSource AncestorType=Page}}"`, `CommandParameter="{Binding Name}"`.
-- `ItemContainerStyle`: keep the existing setters and template. Add a `DataTrigger` on the item being a header (bind `{Binding}` through a new `IsColumnGroupHeaderConverter`, or use an `ItemContainerStyleSelector`) that sets `Focusable=False`, removes the hover and selected visuals, and leaves `IsEnabled` true so the toggle works. A header must never become `SelectedItem`.
+- `ListBox ItemsSource="{Binding ColumnsView.Rows}"`; delete `<ListBox.GroupStyle>` (`:78-127`), the comment above it (`:76-77`) and `VirtualizingPanel.IsVirtualizingWhenGrouping`. Keep `IsVirtualizing="True"`, `VirtualizationMode="Recycling"`, `ScrollUnit="Pixel"`.
+- Two implicit `DataTemplate`s in `ListBox.Resources`: `DataType="{x:Type vm:PickerColumn}"` takes the existing item template (`:167-227`) unchanged; `DataType="{x:Type vm:ColumnGroupHeader}"` is a `ToggleButton` (today `:86-113`) with the existing header template (`:92-112`: chevron `ChevronDown16` expanded, `ChevronRight16` collapsed, `DG.GroupLabel` text), `IsChecked="{Binding IsExpanded, Mode=OneWay}"`, text `{Binding Label}`, `AutomationProperties.Name="{Binding Name}"`, `Command="{Binding DataContext.ToggleColumnGroupCommand, RelativeSource={RelativeSource AncestorType=Page}}"`, `CommandParameter="{Binding Name}"`.
+- `ItemContainerStyle`: keep the existing setters and template. Add a `DataTrigger` on the item being a header (bind `{Binding}` through the new `IsColumnGroupHeaderConverter`) that sets `Focusable=False`, removes the hover and selected visuals, and sets `IsEnabled=True` and `ToolTip={x:Null}`. Both setters are required: the existing `IsSelectable` and `DisabledReason` bindings (`:135-136`) have no such property on a header, and `RulesPageStaTests` asserts that no binding error is captured. A header must never become `SelectedItem`. Phase 2 must re-create the header guard in the Avalonia item container setup (Avalonia has no `DataTrigger` or container style selector).
 - `RuleColumnListControl.xaml.cs`: delete `_collapsedGroups` and the four header handlers (`:11-37`).
 
 **Mechanical test edits** (D-1):
@@ -298,7 +407,7 @@ Expected: `Total: 8, ... Failed: 0`.
 
 Run: WPF with `-- -class "SeedBomb.Wpf.Tests.Views.RulesPageStaTests"`, then `-- -class "SeedBomb.Wpf.Tests.RuleColumnCatalogTests"`
 
-Expected: `Total: 15` and `Total: 2`, both `Failed: 0`. If the selection assertion fails (WPF pushes `null` into `SelectedColumn` when rows are removed, or clears it again after the restore), stop and report: the fix belongs in `ToggleColumnGroup`, not in the assertion.
+Expected: `Total: 18` (15 + 3) and `Total: 2`, both `Failed: 0`. If a selection or draft assertion fails (WPF pushes `null` into `SelectedColumn` when rows are removed, or clears it again after the restore), stop and report: the fix belongs in `RebuildRows`, not in the assertion.
 
 Run: `git grep -nE "ICollectionView|CollectionViewSource|CollectionViewGroup|System\.Windows" -- src/SeedBomb.Wpf/ViewModels src/SeedBomb.Wpf/Views/Controls/RuleColumnListControl.xaml.cs`
 
@@ -306,13 +415,13 @@ Expected: only the `using System.Windows*` lines of the code-behind.
 
 Run: BUILD, WPF, APP.
 
-Expected: `0 Error(s)`; `SeedBomb.Wpf.Tests  Total: 447` (439 + 8); `SeedBomb.App.Tests  Total: 106`; `Failed: 0`.
+Expected: `0 Error(s)`; `SeedBomb.Wpf.Tests  Total: 450` (439 + 8 + 3); `SeedBomb.App.Tests  Total: 106`; `Failed: 0`. This task's delta is +11: 8 in `RuleColumnViewTests`, 3 in `RulesPageStaTests`.
 
-Manual check (lead, with the app running against fake or test data): Rules page shows four groups with counts, a group collapses and stays collapsed through search, chip and table switch, keyboard Tab reaches a header and Space toggles it.
+Manual check (lead, with the app running against fake or test data): Rules page shows four groups with counts, a group collapses and stays collapsed through search, chip, table switch and metadata retry, keyboard Tab reaches a header and Space toggles it.
 
 - [ ] **Step 5: Commit the coherent change**
 
 ```bash
-git add src/SeedBomb.Wpf/ViewModels src/SeedBomb.Wpf/Views/Controls src/SeedBomb.Wpf/Converters src/SeedBomb.Wpf.Tests
+git add src/SeedBomb.Wpf/ViewModels src/SeedBomb.Wpf/Views/Controls src/SeedBomb.Wpf/Converters src/SeedBomb.Wpf/Resources/Shared.xaml src/SeedBomb.Wpf.Tests
 git commit -m "Group rule columns in the view model without ICollectionView"
 ```

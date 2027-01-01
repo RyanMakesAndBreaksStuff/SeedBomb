@@ -1,8 +1,8 @@
 ### Task P1-2: View models show dialogs and notifications through app interfaces, with WPF-UI adapters
 
-**Authors:** tests (Step 1), csharp (Step 3). Commands and rules: see `migration/MIGRATION.md`. Needs decision D-1.
+**Authors:** tests (Step 1, and the `tools/WpfBaseline` edits in Step 3), csharp (the rest of Step 3). Commands and rules: see `migration/MIGRATION.md`. Needs decision D-1.
 
-**Owns:** `IDialogService`, `INotifier`, `NotificationKind`, `RunOutcomeGlyph`, and their WPF adapters. After this task no file under `src/SeedBomb.Wpf/ViewModels/` references `IContentDialogService`, `ISnackbarService`, `ControlAppearance`, `ContentDialogResult`, `SimpleContentDialogCreateOptions` or `SymbolRegular`.
+**Owns:** `IDialogService`, `INotifier`, `NotificationKind`, `RunOutcomeGlyph`, their WPF adapters, and the async signatures of `IFileDialogService` (`PickProfileToImportAsync`, `PickProfileExportPathAsync`). After this task no file under `src/SeedBomb.Wpf/ViewModels/` references `IContentDialogService`, `ISnackbarService`, `ControlAppearance`, `ContentDialogResult`, `SimpleContentDialogCreateOptions` or `SymbolRegular`.
 
 **Files:**
 
@@ -11,6 +11,8 @@
 - Create: `src/SeedBomb.Wpf/Converters/RunOutcomeGlyphConverter.cs` — enum to `SymbolRegular`
 - Delete: `src/SeedBomb.Wpf/ViewModels/ContentDialogServiceExtensions.cs` — logic moves into `WpfDialogService`
 - Modify: `src/SeedBomb.Wpf/ViewModels/{About,ConnectionManager,Generate,History,Profiles,RuleEditor,Run,Settings}ViewModel.cs`, `RuleEditorModels.cs`, `RuleMetadataLoader.cs` — use the contracts
+- Modify: `src/SeedBomb.App/Services/IFileDialogService.cs`, `src/SeedBomb.Wpf/Services/FileDialogService.cs:9,20` — async pickers
+- Modify: `tools/WpfBaseline/Captures.cs:72,91`, `tools/WpfBaseline/Fakes/FileDialogs.cs` — follow the interface changes (the tool is not in `SeedBomb.slnx`, so BUILD does not compile it)
 - Modify: `src/SeedBomb.Wpf/Views/Windows/MainWindow.xaml.cs:33,45`, `Views/Pages/RunSummaryPage.xaml:61`, `Resources/Shared.xaml` (converter resource), `App.xaml.cs:217-218,267-268`
 - Create: `src/SeedBomb.Wpf.Tests/WpfUiAdapterTests.cs` — adapter behaviour
 - Modify: test files listed under "Mechanical test edits"
@@ -25,8 +27,10 @@ Create `src/SeedBomb.Wpf.Tests/WpfUiAdapterTests.cs`. `StaFact` is defined in `V
 ```csharp
 using Moq;
 using SeedBomb.Services.Ui;
+using SeedBomb.Wpf.Tests.Views;
 using Wpf.Ui;
 using Wpf.Ui.Controls;
+using Xunit;
 
 namespace SeedBomb.Wpf.Tests;
 
@@ -162,7 +166,7 @@ public enum NotificationKind
 /// <summary>Shows transient, non-modal notifications.</summary>
 public interface INotifier
 {
-    /// <summary>Shows one notification for <paramref name="duration"/>.</summary>
+    /// <summary>Shows one notification for <paramref name="duration"/>. Call on the UI thread. <paramref name="duration"/> must be greater than zero.</summary>
     /// <param name="title">Short heading.</param>
     /// <param name="message">Body text.</param>
     /// <param name="kind">Severity.</param>
@@ -223,6 +227,10 @@ No `try`/`catch` anywhere in the adapter: three callers rely on the exception (`
 
 `src/SeedBomb.Wpf/Converters/RunOutcomeGlyphConverter.cs`: an `IValueConverter` mapping `Success` to `SymbolRegular.CheckmarkCircle24`, `Warning` to `SymbolRegular.Warning24`, `Error` to `SymbolRegular.ErrorCircle24`; `ConvertBack` throws `NotSupportedException`. Register it in `Resources/Shared.xaml` beside the converters at `:7-16` as `RunOutcomeGlyphConverter`, and use it in the `OutcomeGlyph` binding at `RunSummaryPage.xaml:61`.
 
+`IFileDialogService` becomes async, because Avalonia's `StorageProvider` pickers are async-only. In `src/SeedBomb.App/Services/IFileDialogService.cs`, `string? PickProfileToImport();` becomes `Task<string?> PickProfileToImportAsync();` and `string? PickProfileExportPath(string name);` becomes `Task<string?> PickProfileExportPathAsync(string name);`, doc comments kept. In WPF `FileDialogService.cs:9,20` both return `Task.FromResult<string?>(...)`. `ProfilesViewModel.cs:306, 379` await them. In `ExportAsync`, set `var name = SelectedItem.Name;` before the `:306` await and use `name` for the picker, the `_profiles.ExportAsync` call and the status message: the selection can change while an async picker is open. `tools/WpfBaseline/Fakes/FileDialogs.cs` implements the new members, each returning `Task.FromResult<string?>(null)`. No test is added and totals do not change: `Mock.Of<IFileDialogService>()` (`ProfilesHost.cs:32`) needs no edit (Moq returns a completed task holding null), and no test sets up this interface.
+
+`tools/WpfBaseline/Captures.cs`: the `_dialogs` field (`:72`, assigned at `:91`) becomes `IDialogService`, resolved with `services.GetRequiredService<IDialogService>()` (the tool builds its container with `App.ConfigureServices`, so the registration below applies). `:59` then compiles unchanged. `using Wpf.Ui;` becomes `using SeedBomb.Services.Ui;`.
+
 **View model edits** (type swaps only; every title, message, label and duration string stays byte-identical):
 
 | Where | Change |
@@ -243,9 +251,11 @@ Null handling at each call site (`_dialogs is null` branches) does not change.
 | Files | Edit |
 | --- | --- |
 | `GenerateViewModelStepTests.cs:339,452,491,562,685,783,808,823,992`, `ProfileImportFlowTests.cs:279`, `ProfilesPageHandoffTests.cs:39`, `RunCloseGuardTests.cs:163`, `ProfilesHost.cs:30` | `IContentDialogService` to `IDialogService` |
-| `RunViewModelTests.cs:641-644`, `ConnectionManagerViewModelTests.cs:298-303, 1028-1039`, `ProfileImportFlowTests.cs:541-551` | `Setup(d => d.ShowAsync(It.IsAny<ContentDialog>(), ...))` becomes `Setup(d => d.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))`; `ContentDialogResult.Primary` becomes `true`, `None` becomes `false`; `ThrowsAsync` and `Times` unchanged. If the call under test is the name prompt, set up `AskProfileNameAsync` returning `null` instead |
-| the 12 `Mock.Of<ISnackbarService>()` and 8 `new Mock<ISnackbarService>()` sites | `INotifier` |
+| `RunViewModelTests.cs:641-644`, `ConnectionManagerViewModelTests.cs:298-303, 1028-1039`, `ProfileImportFlowTests.cs:541-551` | `Mock<IContentDialogService>` becomes `Mock<IDialogService>`; `Setup(d => d.ShowAsync(It.IsAny<ContentDialog>(), ...))` becomes `Setup(d => d.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))`; `ContentDialogResult.Primary` becomes `true`, `None` becomes `false`; `ThrowsAsync` and `Times` unchanged. If the call under test is the name prompt, set up `AskProfileNameAsync` returning `null` instead. The `Verify` at `ProfileImportFlowTests.cs:551` (`dialogs.Verify(d => d.ShowAsync(It.IsAny<ContentDialog>(), ...), Times.Once)`) takes the same `ConfirmAsync` expression, `Times.Once` unchanged |
+| the 12 `Mock.Of<ISnackbarService>()` and 8 `new Mock<ISnackbarService>()` sites, and the `out Mock<ISnackbarService> snackbarMock` parameters at `GenerateViewModelStepTests.cs:793, 841` | `INotifier` |
 | the 11 `Verify` and 1 `Setup` on `Show` (e.g. `GenerateViewModelStepTests.cs:114`, `HistoryViewModelTests.cs:214-219`, `SettingsViewModelTests.cs:58-61`) | drop the icon argument; `ControlAppearance.X` becomes `NotificationKind.X`; the `Callback<...>` type list loses `IconElement?` |
+
+In the edited test files add `using SeedBomb.Services.Ui;`. After the edits these `using Wpf.Ui;` / `using Wpf.Ui.Controls;` lines are unused; remove them: `GenerateViewModelStepTests.cs:17-18`, `ProfilesPageHandoffTests.cs:14`, `RuleEditorViewModelTests.cs:12-13`, `ProfilesHost.cs:7`, `RunViewModelTests.cs:10-11`, `ConnectionManagerViewModelTests.cs:10-11`, `ProfileImportFlowTests.cs:15-16`, `RunCloseGuardTests.cs:10`, `HistoryViewModelTests.cs:5-6`, `SettingsViewModelTests.cs:10-11`, `AboutViewModelTests.cs:4`.
 
 - [ ] **Step 4: Confirm the signal changed, and nothing else did**
 
@@ -257,13 +267,13 @@ Run: `git grep -nE "IContentDialogService|ISnackbarService|ControlAppearance|Con
 
 Expected: only `ViewModelBase.cs` (`Wpf.Ui.Abstractions`, removed in P1-3).
 
-Run: BUILD, WPF, APP.
+Run: BUILD, WPF, APP, TOOL.
 
-Expected: `0 Error(s)`; `SeedBomb.Wpf.Tests  Total: 423` (415 + 8); `SeedBomb.App.Tests  Total: 106`; `Failed: 0` in both.
+Expected: `0 Error(s)`; `SeedBomb.Wpf.Tests  Total: 423` (415 + 8); `SeedBomb.App.Tests  Total: 106`; `Failed: 0` in both; TOOL prints `0 Warning(s)`, `0 Error(s)`.
 
 - [ ] **Step 5: Commit the coherent change**
 
 ```bash
-git add src/SeedBomb.App/Services/Ui src/SeedBomb.Wpf src/SeedBomb.Wpf.Tests
+git add src/SeedBomb.App/Services/Ui src/SeedBomb.App/Services/IFileDialogService.cs src/SeedBomb.Wpf src/SeedBomb.Wpf.Tests tools/WpfBaseline/Captures.cs tools/WpfBaseline/Fakes/FileDialogs.cs
 git commit -m "Put dialogs and notifications behind app interfaces"
 ```

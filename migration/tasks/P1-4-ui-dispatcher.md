@@ -1,6 +1,6 @@
 ### Task P1-4: `RunViewModel` reaches the UI thread and its clock through `IUiDispatcher`
 
-**Authors:** tests (Step 1), csharp (Step 3). Commands and rules: see `migration/MIGRATION.md`. Needs decision D-1.
+**Authors:** tests (Step 1, and the `tools/WpfBaseline` edits in Step 3), csharp (the rest of Step 3). Commands and rules: see `migration/MIGRATION.md`. Needs decision D-1.
 
 **Owns:** `IUiDispatcher`, `IUiTimer`, `InlineUiDispatcher`, `WpfUiDispatcher`, and the rule "run inline when no live UI thread exists or the caller is on it".
 
@@ -10,8 +10,9 @@
 - Create: `src/SeedBomb.Wpf/Services/Ui/WpfUiDispatcher.cs`
 - Modify: `src/SeedBomb.Wpf/ViewModels/RunViewModel.cs:65, 82-86, 103-112, 373-382, 1042-1052`
 - Modify: `src/SeedBomb.Wpf/App.xaml.cs` — register
+- Modify: `tools/WpfBaseline/Captures.cs:355-358` — drop the timer reflection (the tool is not in `SeedBomb.slnx`, so BUILD does not compile it)
 - Create: `src/SeedBomb.Wpf.Tests/WpfUiDispatcherTests.cs`
-- Modify: `src/SeedBomb.Wpf.Tests/RunViewModelTests.cs:19-26, 868-905`, `ConnectionManagerViewModelTests.cs:22, 986`
+- Modify: `src/SeedBomb.Wpf.Tests/RunViewModelTests.cs:17-26, 847-902`, `ConnectionManagerViewModelTests.cs:22, 986`
 - Signal: `src/SeedBomb.Wpf.Tests/WpfUiDispatcherTests.cs`
 
 No other view model changes: `ConnectionManagerViewModel`, `MainWindowViewModel` and `RuleEditorViewModel` use `SynchronizationContext`, which is portable. `RuleEditorViewModel` always posts when a context exists; leave it.
@@ -23,6 +24,7 @@ No other view model changes: `ConnectionManagerViewModel`, `MainWindowViewModel`
 ```csharp
 using System.Windows.Threading;
 using SeedBomb.Services.Ui;
+using Xunit;
 
 namespace SeedBomb.Wpf.Tests;
 
@@ -166,6 +168,8 @@ public sealed class InlineUiDispatcher : IUiDispatcher
 
 A never-ticking timer matches today: a `DispatcherTimer` on an unpumped test thread never fires. A thread-pool fallback would mutate `Metrics` off the UI thread.
 
+Phase 2 note: the Avalonia adapter captures `Dispatcher.UIThread` once on the UI thread at startup and tracks shutdown through its `ShutdownStarted` event; the interface does not change.
+
 `src/SeedBomb.Wpf/Services/Ui/WpfUiDispatcher.cs`:
 
 ```csharp
@@ -202,7 +206,7 @@ public sealed class WpfUiDispatcher : IUiDispatcher
     public IUiTimer CreateTimer(TimeSpan interval, Action tick)
     {
         ArgumentNullException.ThrowIfNull(tick);
-        var timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = interval };
+        var timer = new DispatcherTimer(DispatcherPriority.Background, _dispatcher() ?? Dispatcher.CurrentDispatcher) { Interval = interval };
         timer.Tick += (_, _) => tick();
         return new WpfTimer(timer);
     }
@@ -245,11 +249,13 @@ public sealed class WpfUiDispatcher : IUiDispatcher
 
 `ShowHistorical` (`:608`) passes no dispatcher; the historical copy never starts the clock. `App.xaml.cs`, beside the `INotifier` registration: `sc.AddSingleton<IUiDispatcher, WpfUiDispatcher>();`. Without it the elapsed clock silently freezes, so Step 4 checks the registration.
 
+`tools/WpfBaseline/Captures.cs:355-358`: delete the `_clockTimer` reflection and the `timer.GetValue(_run) is DispatcherTimer { IsEnabled: true }` clause, then `using System.Windows.Threading;` (`:5`). `IUiTimer` exposes no enabled state, so the clause could never be true; the `IsRunning` and `IsHeld` checks remain.
+
 **Mechanical test edits** (D-1):
 
-- `RunViewModelTests.cs:19-26`: delete the constructor, `Dispose` and `UseInlineRetryNotifications`. `new RunViewModel(...)` with no dispatcher already runs inline.
-- `RunViewModelTests.cs:868-905` (`ProfileChange_NotifiesRetryImmediately`): replace `RunViewModel.UiDispatcher = () => dispatcher;` with constructing the view model as `new RunViewModel(..., dispatcher: new WpfUiDispatcher(() => dispatcher))`, and delete the `finally` reset. The assertions at `:857, :865, :897` do not change.
-- `ConnectionManagerViewModelTests.cs:22, 986`: delete the two calls.
+- `RunViewModelTests.cs:17-26`: delete the constructor, `Dispose` and `UseInlineRetryNotifications`, and remove `: IDisposable`. `new RunViewModel(...)` with no dispatcher already runs inline.
+- `RunViewModelTests.cs:847-902` (`ProfileChange_NotifiesRetryImmediately`): declare `Dispatcher? ui = null;` before `:847`; at `:847` pass `dispatcher: new WpfUiDispatcher(() => ui)` to `new RunViewModel(...)`; replace `:877` (`RunViewModel.UiDispatcher = () => dispatcher;`) with `ui = dispatcher;`; in the `finally`, delete only the `UseInlineRetryNotifications();` call (`:902`). The assertions at `:857, :865, :897` do not change.
+- `ConnectionManagerViewModelTests.cs`: delete the constructor at `:22` and the statement `RunViewModel.UiDispatcher = null;` at `:986`.
 
 - [ ] **Step 4: Confirm the signal changed, and nothing else did**
 
@@ -269,13 +275,13 @@ Run: `git grep -n "IUiDispatcher, WpfUiDispatcher" -- src/SeedBomb.Wpf/App.xaml.
 
 Expected: one line.
 
-Run: BUILD, WPF, APP.
+Run: BUILD, WPF, APP, TOOL.
 
-Expected: `0 Error(s)`; `SeedBomb.Wpf.Tests  Total: 439` (433 + 6); `SeedBomb.App.Tests  Total: 106`; `Failed: 0`.
+Expected: `0 Error(s)`; `SeedBomb.Wpf.Tests  Total: 439` (433 + 6); `SeedBomb.App.Tests  Total: 106`; `Failed: 0`; TOOL prints `0 Warning(s)`, `0 Error(s)`.
 
 - [ ] **Step 5: Commit the coherent change**
 
 ```bash
-git add src/SeedBomb.App/Services/Ui/IUiDispatcher.cs src/SeedBomb.Wpf src/SeedBomb.Wpf.Tests
+git add src/SeedBomb.App/Services/Ui/IUiDispatcher.cs src/SeedBomb.Wpf src/SeedBomb.Wpf.Tests tools/WpfBaseline/Captures.cs
 git commit -m "Route RunViewModel UI-thread work through IUiDispatcher"
 ```

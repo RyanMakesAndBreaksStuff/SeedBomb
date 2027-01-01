@@ -176,7 +176,7 @@ Expected: `Differences: 0`.
 
 Known machine-dependent content, accepted: the .NET runtime version text on `about`, fonts (`Segoe UI Variable` needs Windows 11), and the Windows accent colour. `DesignThemeManager.Apply` lets WPF-UI take the system accent (`DesignThemeManager.cs:79-81`), so primary dialog buttons, `ui:Button` Primary and `ToggleSwitch` are drawn in it, not in the palette. On the baseline machine the accent is `#69797E`.
 
-Known app defect recorded in the baseline, not fixed here: the active wizard step numeral is unreadable in both Notes themes (`GeneratePage.xaml:64, 87-92`).
+Known app defect recorded in the baseline, not fixed here: the active wizard step numeral is unreadable in both Notes themes (`GeneratePage.xaml:64, 87-92`). Fixed in P0-6 (`07df4cf`), which regenerated the affected baselines.
 
 Known values still set by hand (everything else on these captures comes from the app's code run against fakes):
 
