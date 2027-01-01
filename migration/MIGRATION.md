@@ -12,7 +12,7 @@
 
 Source roadmap: `SeedBomb WPF to Avalonia migration plan.md` (Dec 29, 2026). All line numbers in task files are at commit `8873a5b`; those under `tools/WpfBaseline` are at `07df4cf`. Under `src/`, only `GeneratePage.xaml` has changed between that commit and `07df4cf`. Each Phase 1 task shifts lines in the files it edits or moves, so a later task locates text by content; `git show 8873a5b:<src/SeedBomb.Wpf path>` shows the original.
 
-**Status (Dec 31, 2026):** P0-2 to P0-6 are committed (`2f9faf9`, `edc217e`, `53e0b65`, `28eaf99`, `07df4cf`). The Phase 0 exit awaits Ryan. Phase 1 has not started.
+**Status (Dec 31, 2026):** P0-2 to P0-6 are committed (`2f9faf9`, `edc217e`, `53e0b65`, `28eaf99`, `07df4cf`). Ryan approved the Phase 0 exit on Jan 1, 2027. Phase 1 has not started and waits for Ryan's go-ahead.
 
 ---
 
