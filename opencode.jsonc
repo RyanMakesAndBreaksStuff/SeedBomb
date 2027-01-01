@@ -97,7 +97,7 @@
     "tests": {
       "description": "Writes tests before the port exists. Edits only the three app test projects and tools/WpfBaseline.",
       "mode": "subagent",
-      "model": "openai/gpt-6.2-sol#medium",
+      "model": "openai/gpt-6.2-sol#low",
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
         { "action": "edit", "resource": "src/SeedBomb.App.Tests/*", "effect": "allow" },
@@ -120,11 +120,11 @@
     },
 
     // The plan names opencode/muse-spark-1.3, which this install does not
-    // list. Ryan chose GPT-6 Luna instead (decision D-2).
+    // list. Ryan chose GPT-6 Luna, then Grok 4.7 on Jan 1, 2027 (decision D-2).
     "screenshots": {
       "description": "Compares WPF baseline and Avalonia screenshots and lists each difference. Edits only migration/visual.",
       "mode": "subagent",
-      "model": "openai/gpt-6-luna",
+      "model": "xai/grok-4.7#medium",
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
         { "action": "edit", "resource": "migration/visual/*", "effect": "allow" },
@@ -137,7 +137,7 @@
     "review": {
       "description": "First review: numbered findings only, no fixes and no plan edits. Edits only migration/reviews.",
       "mode": "subagent",
-      "model": "anthropic/claude-sonnet-5-6#high",
+      "model": "xai/grok-4.7#high",
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
         { "action": "edit", "resource": "migration/reviews/*", "effect": "allow" },

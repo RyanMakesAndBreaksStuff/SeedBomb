@@ -106,7 +106,7 @@ Single lane throughout: every Phase 1 task edits `RunViewModel.cs`, `App.xaml.cs
 | ID | Decision | Answer |
 | --- | --- | --- |
 | D-1 | "Mechanical test edits" exception above | **Allowed**, type-only, on the lines each task lists. |
-| D-2 | Model for the `screenshots` agent | **`openai/gpt-6-luna`**, set in `opencode.jsonc`. P0-5 proves it can read images. |
+| D-2 | Model for the `screenshots` agent | **`xai/grok-4.7#medium`** from Jan 1, 2027 (was `openai/gpt-6-luna`), set in `opencode.jsonc`. P0-5 proved `gpt-6-luna` can read images; the check has not been run on `grok-4.7` and must be before Phase 2 uses it. |
 | D-3 | Where macOS and Linux runs happen | **WSL for Linux.** macOS needs a `tests.yml` matrix on the port branch that Ryan adds (agents cannot push or edit `.github/`); until it exists, macOS steps are recorded as not run, never as passed. |
 | D-4 | Who adds `'SeedBomb.App'` to `$OwnProjects` in the notices script | **`csharp`**, granted edit on `tools/Generate-ThirdPartyNotices.ps1` only. |
 | D-5 | Without a keyring, share tokens in memory between Test connection and Connect for the session | **Yes**, in memory only. |
