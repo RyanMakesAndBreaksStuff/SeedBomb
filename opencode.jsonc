@@ -97,7 +97,7 @@
     "tests": {
       "description": "Writes tests before the port exists. Edits only the three app test projects and tools/WpfBaseline.",
       "mode": "subagent",
-      "model": "openai/gpt-6.2-sol#low",
+      "model": "alibaba-token-plan/deepseek-v4-pro#max",
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
         { "action": "edit", "resource": "src/SeedBomb.App.Tests/*", "effect": "allow" },

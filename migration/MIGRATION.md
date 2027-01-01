@@ -123,6 +123,7 @@ Single lane throughout: every Phase 1 task edits `RunViewModel.cs`, `App.xaml.cs
 | D-11 (Q-4) | Shell commands the gates need | **`git grep`, `git ls-files` and `dotnet list` are allowed for `csharp` and `tests`** (`opencode.jsonc`). **The lead runs the PowerShell move loops** in P1-1 and P1-8 and checks `git status` after each. |
 | D-12 (Q-5) | Abandoned interactive sign-in | **Left for Phase 2.** Phase 1 does not add a timeout. |
 | D-13 (Q-6) | `AppPathsTests.cs` | **Moves to `SeedBomb.App.Tests` in P1-8.** `Failed_legacy_move_keeps_using_the_legacy_folder_and_says_so` gains one first line that skips it off Windows; its assertions do not change. |
+| D-14 | Palettes (Ryan, Jan 1, 2027; source `migration/palette-handoff.md`) | **Avalonia only, in Phase 2.** Paper and Signal, Mulberry and Graphite replace Kiln and Notes; **Graphite is the default**. Colours only: the 19 handoff tokens map onto the existing `DG.*` tokens; glows, glass, blur and code wells are not part of this decision. The WPF app and the baseline images keep Kiln and Notes, so Phase 1 is unchanged (P1-8 moves `DefaultPaletteId` as `kiln`) and Phase 2 screenshot comparison checks layout, not colour. Open for the Phase 2 plan: how each `DG.*` token the handoff does not name is derived, and what a saved `kiln` or `notes` setting resolves to. |
 
 ## Phase exits
 
