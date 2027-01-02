@@ -32,6 +32,8 @@ public interface IProfileService
     /// ("not a valid profile: …") and leaves the store untouched on failure. Never runs metadata
     /// validation — that is Task 11's job, against the connected environment.
     /// </summary>
+    /// <param name="sourcePath">Path of the profile file to import.</param>
+    /// <param name="ct">Cancellation token.</param>
     /// <param name="allowOverwrite">
     /// When <see langword="false"/> (default) and a profile already exists under the incoming
     /// name's file slot, the import is refused with an error starting <c>"conflict:"</c> instead

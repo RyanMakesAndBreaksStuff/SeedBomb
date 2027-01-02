@@ -33,7 +33,7 @@ public enum EnvironmentType
 
 /// <summary>
 /// Represents a saved Dataverse connection configuration.
-/// Secrets are plaintext in memory; encrypted on disk via <see cref="JsonConnectionProfileService"/>.
+/// Secrets are plaintext in memory; encrypted on disk via <c>JsonConnectionProfileService</c>.
 /// </summary>
 public sealed partial class ConnectionProfile : ObservableObject
 {

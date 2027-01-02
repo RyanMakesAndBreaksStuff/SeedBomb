@@ -5,7 +5,7 @@ namespace SeedBomb.ViewModels;
 
 /// <summary>
 /// WR-001: what the Profiles page needs from the Generate board. Implemented by
-/// <see cref="GenerateViewModel"/> and injected, so the coupling lives in DI, not page code-behind.
+/// <c>GenerateViewModel</c> and injected, so the coupling lives in DI, not page code-behind.
 /// </summary>
 public interface IProfileBoard
 {

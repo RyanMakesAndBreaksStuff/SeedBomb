@@ -10,7 +10,7 @@ namespace SeedBomb.Services.Profiles;
 /// JSON-backed <see cref="IProfileService"/>. Profiles live under
 /// <c>%LOCALAPPDATA%\SeedBomb\profiles\*.profile.json</c> (§3.6); the fixed draft slot is
 /// <c>draft.profile.json</c>. Thread-safe via <see cref="SemaphoreSlim"/>
-/// (<see cref="Services.Settings.JsonSettingsService"/> convention); serialization uses
+/// (<c>JsonSettingsService</c> convention); serialization uses
 /// <see cref="FieldRule.JsonOptions"/> (<c>JsonSerializerDefaults.Web</c> +
 /// <c>JsonUnmappedMemberHandling.Disallow</c>) so the same options govern rule objects and
 /// their containing profile.

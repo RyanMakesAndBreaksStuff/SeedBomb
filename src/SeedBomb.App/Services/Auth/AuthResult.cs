@@ -1,7 +1,7 @@
 namespace SeedBomb.Services.Auth;
 
 /// <summary>
-/// Result returned by <see cref="IAuthService.SignInAsync"/>.
+/// Result returned by <c>IAuthService.SignInAsync</c>.
 /// </summary>
 /// <param name="Succeeded">Whether authentication completed successfully.</param>
 /// <param name="DisplayName">The signed-in user's display name, or <c>null</c> on failure.</param>

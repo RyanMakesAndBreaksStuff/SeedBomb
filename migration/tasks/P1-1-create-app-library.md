@@ -19,20 +19,20 @@ The lead runs the two `git mv` loops in Step 3 and checks `git status` after eac
 - Modify: `tools/Generate-ThirdPartyNotices.ps1:25` — own-project list (D-4)
 - Signal: `dotnet build src/SeedBomb.App/SeedBomb.App.csproj -c Release`, APP, WPF
 
-- [ ] **Step 1: Establish the observable pre-change signal**
+- [x] **Step 1: Establish the observable pre-change signal**
 
 ```powershell
 dotnet build src/SeedBomb.App/SeedBomb.App.csproj -c Release
 git grep -nE "System\.Windows|Wpf\.Ui|Microsoft\.Win32|Hardcodet|ProtectedData|\bnint\b" -- src/SeedBomb.Wpf/Services/About src/SeedBomb.Wpf/Services/Diagnostics src/SeedBomb.Wpf/Services/Export src/SeedBomb.Wpf/Services/History src/SeedBomb.Wpf/Services/Profiles src/SeedBomb.Wpf/ViewModels/Controls
 ```
 
-- [ ] **Step 2: Capture the current signal**
+- [x] **Step 2: Capture the current signal**
 
 Run: the commands in Step 1.
 
 Expected: `MSB1009: Project file does not exist.`; the grep prints only lines from `Services/About/AboutDialogService.cs` (the one file in those folders that stays).
 
-- [ ] **Step 3: Implement the minimum fix**
+- [x] **Step 3: Implement the minimum fix**
 
 **3a. Projects.** `src/SeedBomb.App/SeedBomb.App.csproj`:
 
@@ -158,7 +158,7 @@ $OwnProjects = 'SeedBomb','SeedBomb.App','SeedBomb.Core','SeedBomb.Bulk'
 
 The embedded notice and licence resources stay in `SeedBomb.Wpf.csproj`: `App.xaml.cs:239-240` reads them from `typeof(App).Assembly`.
 
-- [ ] **Step 4: Confirm the signal changed, and nothing else did**
+- [x] **Step 4: Confirm the signal changed, and nothing else did**
 
 Run: `dotnet build src/SeedBomb.App/SeedBomb.App.csproj -c Release`
 
@@ -180,7 +180,7 @@ Run: `git status --short | Select-String -NotMatch "^R "`
 
 Expected: only the two new csproj files, the modified `SeedBomb.Wpf.csproj`, `SeedBomb.slnx`, three XAML files, the doc-fix files and the notices script. Every moved file shows as `R` (rename), which proves history is kept.
 
-- [ ] **Step 5: Commit the coherent change**
+- [x] **Step 5: Commit the coherent change**
 
 ```bash
 git add src/SeedBomb.App src/SeedBomb.App.Tests src/SeedBomb.Wpf src/SeedBomb.Wpf.Tests SeedBomb.slnx tools/Generate-ThirdPartyNotices.ps1

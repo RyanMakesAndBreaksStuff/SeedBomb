@@ -8,7 +8,7 @@ using System.ComponentModel;
 
 namespace SeedBomb.ViewModels.Controls;
 
-/// <summary>ViewModel for <see cref="SeedBomb.Views.Controls.EntitySelectorControl"/>.</summary>
+/// <summary>ViewModel for <c>EntitySelectorControl</c>.</summary>
 public sealed partial class EntitySelectorViewModel : ObservableObject
 {
     private readonly IMetadataProvider _metadata;

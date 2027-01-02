@@ -12,7 +12,7 @@
 
 Source roadmap: `SeedBomb WPF to Avalonia migration plan.md` (Dec 29, 2026). All line numbers in task files are at commit `8873a5b`; those under `tools/WpfBaseline` are at `07df4cf`. Under `src/`, only `GeneratePage.xaml` has changed between that commit and `07df4cf`. Each Phase 1 task shifts lines in the files it edits or moves, so a later task locates text by content; `git show 8873a5b:<src/SeedBomb.Wpf path>` shows the original.
 
-**Status (Dec 31, 2026):** P0-2 to P0-6 are committed (`2f9faf9`, `edc217e`, `53e0b65`, `28eaf99`, `07df4cf`). Ryan approved the Phase 0 exit on Jan 1, 2027. Phase 1 has not started and waits for Ryan's go-ahead.
+**Status (Dec 31, 2026):** P0-2 to P0-6 are committed (`2f9faf9`, `edc217e`, `53e0b65`, `28eaf99`, `07df4cf`). Ryan approved the Phase 0 exit on Jan 1, 2027. Ryan started Phase 1 on Jan 1, 2027. P1-1 is committed: APP 106, WPF 415; APP also passed 106 on Linux (WSL, SDK 10.0.116, a copy of the tree); macOS not run.
 
 ---
 
@@ -119,7 +119,7 @@ Single lane throughout: every Phase 1 task edits `RunViewModel.cs`, `App.xaml.cs
 | --- | --- | --- |
 | D-8 (Q-1) | Scope of the D-1 exception | **The exact edit a task file spells out under "Mechanical test edits"**, with asserted values and `Times` unchanged. This covers removing a test constructor and `Dispose` (P1-4), `StaFact` to `Fact` (P1-5), `ShowAsync` to `ConfirmAsync` setups (P1-2), unused `using` lines and the source path string (P1-8). One carve-out: the P1-5 change to the assertions at `RuleColumnCatalogTests.cs:48-50` needs Ryan to read its before and after text before P1-5 is committed. |
 | D-9 (Q-2) | macOS keyring proof not yet run | **Does not block P1-7 Step 3.** P1-7 goes ahead on the Linux (WSL) proof, with macOS recorded as not run. The macOS proof blocks the Phase 1 exit and merge. |
-| D-10 (Q-3) | APP suite in CI | **Ryan adds APP to `tests.yml` and `seedbomb-publish.yml` with the P1-1 commit**, before the branch is first pushed. The macOS and Linux matrix (D-3) goes in the same `tests.yml` edit. |
+| D-10 (Q-3) | APP suite in CI | **Ryan adds APP to `tests.yml` and `seedbomb-publish.yml` with the P1-1 commit**, before the branch is first pushed. The macOS and Linux matrix (D-3) goes in the same `tests.yml` edit. **Changed Jan 1, 2027:** Ryan handed these two workflow edits to the lead for the P1-1 commit. Neither workflow has run yet; the matrix job is unproven until the branch is pushed. |
 | D-11 (Q-4) | Shell commands the gates need | **`git grep`, `git ls-files` and `dotnet list` are allowed for `csharp` and `tests`** (`opencode.jsonc`). **The lead runs the PowerShell move loops** in P1-1 and P1-8 and checks `git status` after each. |
 | D-12 (Q-5) | Abandoned interactive sign-in | **Left for Phase 2.** Phase 1 does not add a timeout. |
 | D-13 (Q-6) | `AppPathsTests.cs` | **Moves to `SeedBomb.App.Tests` in P1-8.** `Failed_legacy_move_keeps_using_the_legacy_folder_and_says_so` gains one first line that skips it off Windows; its assertions do not change. |

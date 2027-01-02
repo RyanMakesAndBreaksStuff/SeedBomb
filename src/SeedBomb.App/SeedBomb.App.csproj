@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>SeedBomb</RootNamespace>
+    <Platforms>AnyCPU;x64</Platforms>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SeedBomb.Core\SeedBomb.Core.csproj" />
+    <ProjectReference Include="..\SeedBomb.Bulk\SeedBomb.Bulk.csproj" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SeedBomb" />
+    <InternalsVisibleTo Include="SeedBomb.Wpf.Tests" />
+    <InternalsVisibleTo Include="SeedBomb.App.Tests" />
+  </ItemGroup>
+</Project>

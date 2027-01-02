@@ -22,7 +22,7 @@ public sealed partial class EntityCountEntry : ObservableObject
     }
 }
 
-/// <summary>ViewModel for <see cref="SeedBomb.Views.Controls.FieldOverridesControl"/>.</summary>
+/// <summary>ViewModel for <c>FieldOverridesControl</c>.</summary>
 public sealed class FieldOverridesViewModel : ObservableObject
 {
     /// <summary>One entry per selected entity.</summary>

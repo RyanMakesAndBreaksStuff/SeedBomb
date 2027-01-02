@@ -50,6 +50,10 @@ jobs:
         if: ${{ !cancelled() && steps.restore.outcome == 'success' }}
         run: dotnet run --project src/SeedBomb.Bulk.Tests/SeedBomb.Bulk.Tests.csproj -c Release --no-restore
 
+      - name: App tests
+        if: ${{ !cancelled() && steps.restore.outcome == 'success' }}
+        run: dotnet run --project src/SeedBomb.App.Tests/SeedBomb.App.Tests.csproj -c Release --no-restore
+
       - name: WPF tests
         if: ${{ !cancelled() && steps.restore.outcome == 'success' }}
         run: dotnet run --project src/SeedBomb.Wpf.Tests/SeedBomb.Wpf.Tests.csproj -c Release --no-restore
@@ -57,3 +61,29 @@ jobs:
       - name: Integration tests
         if: ${{ !cancelled() && steps.restore.outcome == 'success' }}
         run: dotnet run --project tests/SeedBomb.Integration.Tests/SeedBomb.Integration.Tests.csproj -c Release --no-restore
+
+  app-cross-platform:
+    name: App tests (${{ matrix.os }})
+    # The App library has no UI framework reference, so its suite also runs off Windows.
+    # The solution is not restored here: the WPF projects only restore on Windows.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore
+        run: dotnet restore src/SeedBomb.App.Tests/SeedBomb.App.Tests.csproj
+
+      - name: App tests
+        run: dotnet run --project src/SeedBomb.App.Tests/SeedBomb.App.Tests.csproj -c Release --no-restore
