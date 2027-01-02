@@ -118,7 +118,7 @@ internal sealed class Captures
     {
         if (_currentPage is not T)
         {
-            _navigator.Navigate(typeof(T));
+            _navigator.Control?.Navigate(typeof(T));
             Renderer.Drain();
         }
         return _currentPage as T

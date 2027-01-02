@@ -14,8 +14,8 @@ public sealed class RulesNavigationRequest
     /// <summary>Invoked after a successful Save on the Rules page (Generate draft sync).</summary>
     public Action<Profile>? OnSaved { get; set; }
 
-    /// <summary>Page to navigate after breadcrumb Back. Null means ProfilesPage.</summary>
-    public Type? ReturnPage { get; set; }
+    /// <summary>Page to navigate after breadcrumb Back. Null means Profiles.</summary>
+    public AppPage? ReturnPage { get; set; }
 
     /// <summary>
     /// True when <see cref="Profile"/> is a saved profile, so rule edits are written back to its

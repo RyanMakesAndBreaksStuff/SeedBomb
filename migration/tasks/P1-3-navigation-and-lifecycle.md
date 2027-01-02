@@ -18,7 +18,7 @@
 - Modify: test files listed under "Mechanical test edits"
 - Signal: the two new test files
 
-- [ ] **Step 1: Establish the observable pre-change signal**
+- [x] **Step 1: Establish the observable pre-change signal**
 
 `src/SeedBomb.Wpf.Tests/NavigationViewNavigatorTests.cs`:
 
@@ -55,7 +55,7 @@ public class NavigationViewNavigatorTests
 `src/SeedBomb.Wpf.Tests/Views/PageLifecycleStaTests.cs`, in collection `StaUi`, one `[StaFact]`:
 `Navigating_in_a_real_NavigationView_calls_the_view_model_exactly_once`. It builds a `Wpf.Ui.Controls.NavigationView` in a shown `Window` with the app dictionaries merged (helper pattern: `PageViewportStaTests.cs:252-264`), calls `SetServiceProvider` with a provider that returns a `HistoryPage` built on a `HistoryViewModel` whose `IRunHistoryService` fake counts `GetRunsAsync` calls, navigates to `typeof(HistoryPage)`, drains the dispatcher, and asserts the count is `1`. It then navigates to `typeof(AboutPage)` (built with `AboutViewModelTests.Create()`), drains, and asserts the History view model's load token was cancelled by checking a second fake call was not made and `OnNavigatedFromAsync` ran (the fake's `GetRunsAsync` receives a token; assert `token.IsCancellationRequested`). "Exactly once" guards against WPF-UI calling both the page and the view model after the change.
 
-- [ ] **Step 2: Capture the current signal**
+- [x] **Step 2: Capture the current signal**
 
 Run: `dotnet build src/SeedBomb.Wpf.Tests/SeedBomb.Wpf.Tests.csproj -c Release`
 
@@ -65,7 +65,7 @@ Then, with `NavigationViewNavigatorTests.cs` temporarily excluded, run WPF with 
 
 Expected: `Total: 1, ... Failed: 0`. This is the characterisation: today WPF-UI reaches `HistoryViewModel` through `DataContext` because `ViewModelBase` implements WPF-UI's `INavigationAware`. If it fails today, stop: the dispatch assumption is wrong and the task returns to the lead.
 
-- [ ] **Step 3: Implement the minimum fix**
+- [x] **Step 3: Implement the minimum fix**
 
 `src/SeedBomb.App/Services/Navigation/AppPage.cs`:
 
@@ -153,7 +153,7 @@ public interface IPageLifecycle
 
 After these edits, remove `using SeedBomb.Views.Pages;` from `GenerateViewModelStepTests.cs:16`, `ProfilesPageHandoffTests.cs:13`, `ProfilesViewModelPageTests.cs:5` and `RuleEditorViewModelTests.cs:11`: none of the four uses anything else from that namespace.
 
-- [ ] **Step 4: Confirm the signal changed, and nothing else did**
+- [x] **Step 4: Confirm the signal changed, and nothing else did**
 
 Run: WPF with `-- -class "SeedBomb.Wpf.Tests.NavigationViewNavigatorTests"`
 
@@ -171,7 +171,7 @@ Run: BUILD, WPF, APP, TOOL.
 
 Expected: `0 Error(s)`; `SeedBomb.Wpf.Tests  Total: 433` (423 + 10); `SeedBomb.App.Tests  Total: 106`; `Failed: 0`; TOOL prints `0 Warning(s)`, `0 Error(s)`.
 
-- [ ] **Step 5: Commit the coherent change**
+- [x] **Step 5: Commit the coherent change**
 
 ```bash
 git add src/SeedBomb.App/Services/Navigation src/SeedBomb.Wpf src/SeedBomb.Wpf.Tests tools/WpfBaseline/Captures.cs

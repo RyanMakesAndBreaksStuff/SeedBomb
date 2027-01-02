@@ -1,12 +1,14 @@
+using SeedBomb.Services.Navigation;
 using SeedBomb.ViewModels;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using Wpf.Ui.Abstractions.Controls;
 
 namespace SeedBomb.Views.Pages;
 
 /// <summary>Displays reverse-chronological generation run history with search and CSV export.</summary>
-public partial class HistoryPage : Page
+public partial class HistoryPage : Page, INavigationAware
 {
     /// <summary>Initialises the page and wires the ViewModel.</summary>
     public HistoryPage(HistoryViewModel viewModel)
@@ -52,4 +54,12 @@ public partial class HistoryPage : Page
         foreach (var column in pixelColumns)
             column.Width = new GridLength(column.ActualWidth - (column.ActualWidth - column.MinWidth) * scale);
     }
+
+    /// <inheritdoc />
+    public Task OnNavigatedToAsync() =>
+        DataContext is IPageLifecycle vm ? vm.OnNavigatedToAsync() : Task.CompletedTask;
+
+    /// <inheritdoc />
+    public Task OnNavigatedFromAsync() =>
+        DataContext is IPageLifecycle vm ? vm.OnNavigatedFromAsync() : Task.CompletedTask;
 }

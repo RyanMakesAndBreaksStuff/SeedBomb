@@ -3,7 +3,6 @@ using SeedBomb.Core.Rules;
 using SeedBomb.Services.Navigation;
 using SeedBomb.Services.Profiles;
 using SeedBomb.ViewModels.Controls;
-using SeedBomb.Views.Pages;
 
 namespace SeedBomb.ViewModels;
 
@@ -81,7 +80,7 @@ internal sealed class GenerateProfileBridge
                 : _owner.ActiveProfileName);
         _rulesRequest.TableName = _owner.SelectedEntities.FirstOrDefault()?.LogicalName;
         _rulesRequest.OnSaved = ApplySavedRulesProfile;
-        _rulesRequest.ReturnPage = typeof(GeneratePage);
+        _rulesRequest.ReturnPage = AppPage.Generate;
         return true;
     }
 

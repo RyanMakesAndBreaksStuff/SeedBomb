@@ -1,3 +1,4 @@
+using SeedBomb.Services.Navigation;
 using SeedBomb.ViewModels;
 using System.Windows;
 using System.Windows.Controls;
@@ -6,7 +7,7 @@ using Wpf.Ui.Abstractions.Controls;
 namespace SeedBomb.Views.Pages;
 
 /// <summary>Profiles library — list and detail (1a/3a).</summary>
-public partial class ProfilesPage : Page, INavigableView<ProfilesViewModel>
+public partial class ProfilesPage : Page, INavigableView<ProfilesViewModel>, INavigationAware
 {
     /// <inheritdoc />
     public ProfilesViewModel ViewModel { get; }
@@ -33,4 +34,12 @@ public partial class ProfilesPage : Page, INavigableView<ProfilesViewModel>
             menu.IsOpen = true;
         }
     }
+
+    /// <inheritdoc />
+    public Task OnNavigatedToAsync() =>
+        DataContext is IPageLifecycle vm ? vm.OnNavigatedToAsync() : Task.CompletedTask;
+
+    /// <inheritdoc />
+    public Task OnNavigatedFromAsync() =>
+        DataContext is IPageLifecycle vm ? vm.OnNavigatedFromAsync() : Task.CompletedTask;
 }

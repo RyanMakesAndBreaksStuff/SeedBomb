@@ -10,7 +10,6 @@ using SeedBomb.Services.Navigation;
 using SeedBomb.Services.Profiles;
 using SeedBomb.Services.Ui;
 using SeedBomb.ViewModels.Controls;
-using SeedBomb.Views.Pages;
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -57,7 +56,7 @@ public sealed partial class RuleEditorViewModel : ObservableObject, INotifyDataE
     private bool _suppressTableChange;
     private Profile? _profile;
     private Action<Profile>? _onSaved;
-    private Type? _returnPage;
+    private AppPage? _returnPage;
     private bool _isStored;
 
     private IReadOnlyList<RuleMessage> _messages = [];
@@ -192,7 +191,7 @@ public sealed partial class RuleEditorViewModel : ObservableObject, INotifyDataE
 
     /// <summary>Breadcrumb root. Generate when opened from the wizard; Profiles otherwise.</summary>
     public string BreadcrumbRootLabel =>
-        _returnPage == typeof(GeneratePage) ? "Generate" : "Profiles";
+        _returnPage == AppPage.Generate ? "Generate" : "Profiles";
 
     [ObservableProperty] private RuleTableOption? _selectedTable;
 
@@ -769,7 +768,7 @@ public sealed partial class RuleEditorViewModel : ObservableObject, INotifyDataE
     }
 
     [RelayCommand]
-    private void NavigateToProfiles() => _navigator?.Navigate(_returnPage ?? typeof(ProfilesPage));
+    private void NavigateToProfiles() => _navigator?.Navigate(_returnPage ?? AppPage.Profiles);
 
     private bool CanSaveProfile() => _profiles is not null && _profile is not null && CanSave;
 
@@ -868,8 +867,8 @@ public sealed partial class RuleEditorViewModel : ObservableObject, INotifyDataE
         if (!await CommitSelectedColumnRuleAsync(ct))
             return;
 
-        if (_returnPage is not null)
-            _navigator?.Navigate(_returnPage);
+        if (_returnPage is { } page)
+            _navigator?.Navigate(page);
     }
 
     /// <summary>Test seam for <see cref="AskProfileNameAsync"/> — bypasses the real dialog.</summary>
@@ -898,8 +897,8 @@ public sealed partial class RuleEditorViewModel : ObservableObject, INotifyDataE
         if (!await SaveAsCoreAsync(name, _table, SelectedColumn?.LogicalName, rule, ct))
             return;
 
-        if (_returnPage is not null)
-            _navigator?.Navigate(_returnPage);
+        if (_returnPage is { } page)
+            _navigator?.Navigate(page);
     }
 
     private async Task<bool> SaveAsCoreAsync(

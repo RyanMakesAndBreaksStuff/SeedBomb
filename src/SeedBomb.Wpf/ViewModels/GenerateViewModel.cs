@@ -14,7 +14,6 @@ using SeedBomb.Services.Profiles;
 using SeedBomb.Services.Settings;
 using SeedBomb.Services.Ui;
 using SeedBomb.ViewModels.Controls;
-using SeedBomb.Views.Pages;
 
 namespace SeedBomb.ViewModels;
 
@@ -86,7 +85,7 @@ public sealed partial class GenerateViewModel : ViewModelBase, IDisposable, IPro
     /// <param name="logger">Logger.</param>
     /// <param name="metadataProvider">Metadata provider — supplies full <c>EntityMetadata</c> for the Rules step and preflight.</param>
     /// <param name="run">Singleton run sheet / first-run executor. Required.</param>
-    /// <param name="rulesRequest">Optional payload for navigating to <see cref="RulesPage"/>.</param>
+    /// <param name="rulesRequest">Optional payload for navigating to <c>RulesPage</c>.</param>
     /// <param name="navigator">Optional shell navigator.</param>
     /// <param name="mainWindow">Shell view-model; when provided, Generate reloads on connection switch.</param>
     public GenerateViewModel(
@@ -840,7 +839,7 @@ public sealed partial class GenerateViewModel : ViewModelBase, IDisposable, IPro
             else
                 ReportOutcome(LastResult);
             if (!Run.KeepWindowOpen)
-                _navigator?.Navigate(typeof(RunSummaryPage));
+                _navigator?.Navigate(AppPage.RunSummary);
         }
         catch (Exception ex)
         {
@@ -897,19 +896,19 @@ public sealed partial class GenerateViewModel : ViewModelBase, IDisposable, IPro
 
     private bool CanReset() => !IsRunning;
 
-    /// <summary>Opens <see cref="RulesPage"/> with an in-memory working-set snapshot. Does not persist.</summary>
+    /// <summary>Opens <c>RulesPage</c> with an in-memory working-set snapshot. Does not persist.</summary>
     [RelayCommand]
     private void EditRules()
     {
         if (_navigator is null || !_profileBridge.TryPrepareRulesEdit())
             return;
 
-        _navigator.Navigate(typeof(RulesPage));
+        _navigator.Navigate(AppPage.Rules);
     }
 
-    /// <summary>Navigates to <see cref="ProfilesPage"/> to browse/load/manage profiles.</summary>
+    /// <summary>Navigates to <c>ProfilesPage</c> to browse/load/manage profiles.</summary>
     [RelayCommand]
-    private void OpenProfiles() => _navigator?.Navigate(typeof(ProfilesPage));
+    private void OpenProfiles() => _navigator?.Navigate(AppPage.Profiles);
 
     /// <summary>Builds a profile snapshot of the current wizard selection, counts, rules, and seed.</summary>
     public Profile BuildProfileSnapshot(string name) => _profileBridge.BuildProfileSnapshot(name);

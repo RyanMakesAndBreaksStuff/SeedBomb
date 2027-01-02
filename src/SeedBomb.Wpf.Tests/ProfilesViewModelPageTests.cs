@@ -2,7 +2,7 @@ using Moq;
 using SeedBomb.Services.Navigation;
 using SeedBomb.Services.Profiles;
 using SeedBomb.ViewModels;
-using SeedBomb.Views.Pages;
+
 using Xunit;
 
 namespace SeedBomb.Wpf.Tests;
@@ -122,7 +122,7 @@ public sealed class ProfilesViewModelPageTests : IDisposable
         var request = new RulesNavigationRequest
         {
             TableName = "email",
-            ReturnPage = typeof(GeneratePage),
+            ReturnPage = AppPage.Generate,
             OnSaved = _ => { },
         };
         var board = ProfilesHost.Board();

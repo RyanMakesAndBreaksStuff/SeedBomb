@@ -5,7 +5,6 @@ using SeedBomb.Services.Export;
 using SeedBomb.Services.History;
 using SeedBomb.Services.Navigation;
 using SeedBomb.Services.Ui;
-using SeedBomb.Views.Pages;
 using System.Collections.ObjectModel;
 
 namespace SeedBomb.ViewModels;
@@ -40,7 +39,7 @@ public sealed partial class HistoryViewModel : ViewModelBase
     /// <param name="historyService">Run history service.</param>
     /// <param name="logger">Logger.</param>
     /// <param name="run">Optional live run. Tests keep the 2-arg ctor.</param>
-    /// <param name="navigator">Optional navigator to <see cref="RunSummaryPage"/>.</param>
+    /// <param name="navigator">Optional navigator to <c>RunSummaryPage</c>.</param>
     /// <param name="snackbar">Optional snackbar for I/O failures. Appended last so existing 2-arg tests compile.</param>
     /// <param name="dialogs">Optional dialog host for the Clear all confirmation. Without it nothing is cleared.</param>
     public HistoryViewModel(
@@ -216,7 +215,7 @@ public sealed partial class HistoryViewModel : ViewModelBase
             _run.ShowLive();
         else
             _run?.ShowHistorical(run);
-        _navigator?.Navigate(typeof(RunSummaryPage));
+        _navigator?.Navigate(AppPage.RunSummary);
     }
 
     private void RebuildDayGroups()

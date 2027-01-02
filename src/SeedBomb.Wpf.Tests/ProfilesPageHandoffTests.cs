@@ -10,7 +10,7 @@ using SeedBomb.Services.Navigation;
 using SeedBomb.Services.Profiles;
 using SeedBomb.Services.Settings;
 using SeedBomb.ViewModels;
-using SeedBomb.Views.Pages;
+
 using SeedBomb.Services.Ui;
 using Xunit;
 
@@ -99,7 +99,7 @@ public sealed class ProfilesPageHandoffTests
         vm.OpenInBoardCommand.Execute(null);
 
         board.Verify(b => b.ApplyImportReport(report!), Times.Once);
-        navigator.Verify(n => n.Navigate(typeof(GeneratePage)), Times.Once);
+        navigator.Verify(n => n.Navigate(AppPage.Generate), Times.Once);
         Assert.False(vm.ShowImportSummary);
     }
 

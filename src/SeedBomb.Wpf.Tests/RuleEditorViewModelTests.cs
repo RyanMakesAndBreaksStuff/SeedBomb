@@ -8,7 +8,7 @@ using SeedBomb.Services.Dataverse;
 using SeedBomb.Services.Navigation;
 using SeedBomb.Services.Profiles;
 using SeedBomb.ViewModels;
-using SeedBomb.Views.Pages;
+
 using SeedBomb.Services.Ui;
 using Xunit;
 
@@ -258,7 +258,7 @@ public sealed class RuleEditorViewModelTests
             Profile = new Profile(1, "working-set", null, 42,
                 [new ProfileTable("account", 50, null)]),
             TableName = "account",
-            ReturnPage = typeof(GeneratePage),
+            ReturnPage = AppPage.Generate,
         };
         var metadata = new Mock<IMetadataProvider>();
         metadata
@@ -275,7 +275,7 @@ public sealed class RuleEditorViewModelTests
         Assert.Equal("working-set", vm.ProfileName);
 
         vm.NavigateToProfilesCommand.Execute(null);
-        navigator.Verify(n => n.Navigate(typeof(GeneratePage)), Times.Once);
+        navigator.Verify(n => n.Navigate(AppPage.Generate), Times.Once);
     }
 
     [Fact]
@@ -359,7 +359,7 @@ public sealed class RuleEditorViewModelTests
 
     // Per-rule Save/Cancel/Delete (RulesPage Preview pane + config-panel "More" menu).
     private static async Task<(RuleEditorViewModel Vm, Mock<IAppNavigator> Navigator, Mock<IProfileService> Profiles, List<Profile> Saved)>
-        LoadedEditorAsync(bool isStored = false, Type? returnPage = null,
+        LoadedEditorAsync(bool isStored = false, AppPage? returnPage = null,
             Dictionary<string, FieldRule>? nameColumnRule = null, string profileName = "working-set")
     {
         var navigator = new Mock<IAppNavigator>();
@@ -400,7 +400,7 @@ public sealed class RuleEditorViewModelTests
     [Fact]
     public async Task SaveRuleCommand_commits_without_navigating()
     {
-        var (vm, navigator, _, saved) = await LoadedEditorAsync(returnPage: typeof(GeneratePage));
+        var (vm, navigator, _, saved) = await LoadedEditorAsync(returnPage: AppPage.Generate);
         vm.SelectedColumn = vm.SettableColumns.Single(c => c.LogicalName == "name");
         vm.SelectedOp = "constant";
         vm.ConstantText = "fixed";
@@ -409,7 +409,7 @@ public sealed class RuleEditorViewModelTests
 
         Assert.Single(saved);
         Assert.True(saved[0].Tables.Single(t => t.Table == "account").Columns!.ContainsKey("name"));
-        navigator.Verify(n => n.Navigate(It.IsAny<Type>()), Times.Never);
+        navigator.Verify(n => n.Navigate(It.IsAny<AppPage>()), Times.Never);
         Assert.Equal("name", vm.SelectedColumn?.LogicalName); // staleness-fix regression
     }
 
@@ -417,7 +417,7 @@ public sealed class RuleEditorViewModelTests
     public async Task SaveProfileCommand_still_navigates_after_commit()
     {
         var (vm, navigator, _, saved) = await LoadedEditorAsync(
-            returnPage: typeof(GeneratePage), isStored: true, profileName: "g2");
+            returnPage: AppPage.Generate, isStored: true, profileName: "g2");
         // Not a working-set snapshot, so it saves back to its own name without prompting.
         vm.SelectedColumn = vm.SettableColumns.Single(c => c.LogicalName == "name");
         vm.SelectedOp = "constant";
@@ -428,13 +428,13 @@ public sealed class RuleEditorViewModelTests
         Assert.Single(saved);
         Assert.Equal("g2", saved[0].Name);
         Assert.True(saved[0].Tables.Single(t => t.Table == "account").Columns!.ContainsKey("name"));
-        navigator.Verify(n => n.Navigate(typeof(GeneratePage)), Times.Once);
+        navigator.Verify(n => n.Navigate(AppPage.Generate), Times.Once);
     }
 
     [Fact]
     public async Task SaveProfileCommand_on_working_set_prompts_for_name_and_saves_as_new_profile()
     {
-        var (vm, navigator, _, saved) = await LoadedEditorAsync(returnPage: typeof(GeneratePage));
+        var (vm, navigator, _, saved) = await LoadedEditorAsync(returnPage: AppPage.Generate);
         vm.SelectedColumn = vm.SettableColumns.Single(c => c.LogicalName == "name");
         vm.SelectedOp = "constant";
         vm.ConstantText = "fixed";
@@ -446,7 +446,7 @@ public sealed class RuleEditorViewModelTests
         Assert.Equal("new-profile", saved[0].Name);
         Assert.True(saved[0].Tables.Single(t => t.Table == "account").Columns!.ContainsKey("name"));
         Assert.Equal("new-profile", vm.ProfileName);
-        navigator.Verify(n => n.Navigate(typeof(GeneratePage)), Times.Once);
+        navigator.Verify(n => n.Navigate(AppPage.Generate), Times.Once);
     }
 
     [Fact]
@@ -467,7 +467,7 @@ public sealed class RuleEditorViewModelTests
     [Fact]
     public async Task SaveProfileAsCommand_rejects_a_name_that_is_not_its_own_file_name()
     {
-        var (vm, _, profiles, saved) = await LoadedEditorAsync(returnPage: typeof(GeneratePage));
+        var (vm, _, profiles, saved) = await LoadedEditorAsync(returnPage: AppPage.Generate);
         vm.SelectedColumn = vm.SettableColumns.Single(c => c.LogicalName == "name");
         vm.SelectedOp = "constant";
         vm.ConstantText = "fixed";
@@ -482,7 +482,7 @@ public sealed class RuleEditorViewModelTests
     [Fact]
     public async Task SaveProfileAsCommand_cancelled_prompt_does_not_save_or_navigate()
     {
-        var (vm, navigator, _, saved) = await LoadedEditorAsync(returnPage: typeof(GeneratePage));
+        var (vm, navigator, _, saved) = await LoadedEditorAsync(returnPage: AppPage.Generate);
         vm.SelectedColumn = vm.SettableColumns.Single(c => c.LogicalName == "name");
         vm.SelectedOp = "constant";
         vm.ConstantText = "fixed";
@@ -491,7 +491,7 @@ public sealed class RuleEditorViewModelTests
         await vm.SaveProfileAsCommand.ExecuteAsync(null);
 
         Assert.Empty(saved);
-        navigator.Verify(n => n.Navigate(It.IsAny<Type>()), Times.Never);
+        navigator.Verify(n => n.Navigate(It.IsAny<AppPage>()), Times.Never);
     }
 
     [Fact]
@@ -1415,7 +1415,7 @@ public sealed class RuleEditorViewModelTests
         // CR-004: a payload Generate stamped earlier used to survive Edit rules, so saving a rule
         // replaced the Generate board and returned to Generate.
         var generateApplied = 0;
-        var request = new RulesNavigationRequest { OnSaved = _ => generateApplied++, ReturnPage = typeof(GeneratePage) };
+        var request = new RulesNavigationRequest { OnSaved = _ => generateApplied++, ReturnPage = AppPage.Generate };
         var editor = await EditRulesFromProfilesAsync(StoreWithAcmeSales(), request);
 
         await editor.SaveRuleCommand.ExecuteAsync(null);

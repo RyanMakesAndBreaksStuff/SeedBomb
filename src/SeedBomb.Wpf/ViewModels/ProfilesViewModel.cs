@@ -5,7 +5,6 @@ using SeedBomb.Services;
 using SeedBomb.Services.Navigation;
 using SeedBomb.Services.Profiles;
 using SeedBomb.Services.Ui;
-using SeedBomb.Views.Pages;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
@@ -490,7 +489,7 @@ public sealed partial class ProfilesViewModel : ViewModelBase
         if (PendingImport is null) return;
         _board.ApplyImportReport(PendingImport);
         ShowImportSummary = false;
-        _navigator?.Navigate(typeof(GeneratePage));
+        _navigator?.Navigate(AppPage.Generate);
     }
 
     /// <summary>Drops the pending import / schema-error pane and returns to the profile list.</summary>
@@ -568,7 +567,7 @@ public sealed partial class ProfilesViewModel : ViewModelBase
         _rulesRequest.Profile = profile;
         _rulesRequest.IsStored = true; // CR-003: rule edits go back to this profile's file
         _rulesRequest.OnSaved = _board.ApplySavedProfileIfActive;
-        _navigator.Navigate(typeof(RulesPage));
+        _navigator.Navigate(AppPage.Rules);
     }
 
     partial void OnSearchTextChanged(string value)

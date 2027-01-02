@@ -13,7 +13,7 @@ using SeedBomb.Services.Profiles;
 using SeedBomb.Services.Settings;
 using SeedBomb.ViewModels;
 using SeedBomb.ViewModels.Controls;
-using SeedBomb.Views.Pages;
+
 using SeedBomb.Services.Ui;
 using Xunit;
 

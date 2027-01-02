@@ -1,4 +1,5 @@
 using SeedBomb.Core.Contracts;
+using SeedBomb.Services.Navigation;
 using SeedBomb.ViewModels;
 using System.Windows;
 using System.Windows.Controls;
@@ -9,7 +10,7 @@ namespace SeedBomb.Views.Pages;
 /// <summary>
 /// Four-step wizard page: tables → volume &amp; rules → review → run.
 /// </summary>
-public partial class GeneratePage : Page, INavigableView<GenerateViewModel>
+public partial class GeneratePage : Page, INavigableView<GenerateViewModel>, INavigationAware
 {
     private readonly GenerateViewModel _vm;
 
@@ -54,4 +55,12 @@ public partial class GeneratePage : Page, INavigableView<GenerateViewModel>
 
     private void OnEntitiesChanged(object sender, IReadOnlyList<EntitySummary> entities) =>
         _vm.OnEntitiesChanged(entities);
+
+    /// <inheritdoc />
+    public Task OnNavigatedToAsync() =>
+        DataContext is IPageLifecycle vm ? vm.OnNavigatedToAsync() : Task.CompletedTask;
+
+    /// <inheritdoc />
+    public Task OnNavigatedFromAsync() =>
+        DataContext is IPageLifecycle vm ? vm.OnNavigatedFromAsync() : Task.CompletedTask;
 }

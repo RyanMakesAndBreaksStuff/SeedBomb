@@ -14,7 +14,6 @@ using SeedBomb.Services.History;
 using SeedBomb.Services.Navigation;
 using SeedBomb.Services.Settings;
 using SeedBomb.Services.Ui;
-using SeedBomb.Views.Pages;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
@@ -133,7 +132,7 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
     /// <summary>Id of the live run. History uses this to reopen the live summary.</summary>
     public Guid CurrentRunId { get; private set; }
 
-    /// <summary>What <see cref="RunSummaryPage"/> shows: this live run, or a detached copy of a historical run.</summary>
+    /// <summary>What <c>RunSummaryPage</c> shows: this live run, or a detached copy of a historical run.</summary>
     public RunViewModel SummaryView
     {
         get => _summaryView;
@@ -839,7 +838,7 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private void OpenInHistory() => _navigator?.Navigate(typeof(HistoryPage));
+    private void OpenInHistory() => _navigator?.Navigate(AppPage.History);
 
     /// <summary>Manually dismisses the completed overlay (shown once the run finishes).</summary>
     [RelayCommand]

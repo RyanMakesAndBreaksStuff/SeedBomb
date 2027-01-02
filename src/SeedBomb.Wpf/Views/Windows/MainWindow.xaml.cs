@@ -57,7 +57,7 @@ public partial class MainWindow : FluentWindow
 
         viewModel.OpenConnectionManagerRequested += (_, _) =>
         {
-            _navigator.Navigate(typeof(ConnectionsPage));
+            _navigator.Navigate(AppPage.Connections);
 
             // FirstRunOverlay's "Add connection" button reaches this same handler. The pane
             // footer's account button and SignInOverlay's "Manage connections" button also call
