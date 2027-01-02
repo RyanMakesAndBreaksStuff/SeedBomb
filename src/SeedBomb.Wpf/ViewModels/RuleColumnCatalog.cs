@@ -1,8 +1,6 @@
 using SeedBomb.Core.Rules;
 using Microsoft.Xrm.Sdk.Metadata;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Windows.Data;
 
 namespace SeedBomb.ViewModels;
 
@@ -13,12 +11,14 @@ public sealed class RuleColumnCatalog
     private readonly List<PickerColumn> _allExcluded = [];
     private readonly List<PickerColumn> _allColumns = [];
     private string _filterKey = "All";
+    // Owned here, not by the view: BindView creates a new view on every metadata load or retry.
+    private readonly HashSet<string> _collapsedGroups = new(StringComparer.Ordinal);
 
     /// <summary>Mapped / Required / Disabled / All chips.</summary>
     public ObservableCollection<ColumnFilterMode> FilterModes { get; } = [];
 
     /// <summary>Grouped view. Null until a profile-driven metadata load binds it.</summary>
-    public ICollectionView? ColumnsView { get; private set; }
+    public RuleColumnView? ColumnsView { get; private set; }
 
     /// <summary>Settable columns filtered by <paramref name="search"/>.</summary>
     public IReadOnlyList<PickerColumn> Settable(string search) => Filter(_allSettable, search);
@@ -104,27 +104,12 @@ public sealed class RuleColumnCatalog
     /// <summary>Creates <see cref="ColumnsView"/> over the current column list (profile path only).</summary>
     public void BindView(Predicate<PickerColumn> matches)
     {
-        ColumnsView = CollectionViewSource.GetDefaultView(_allColumns);
-        ColumnsView.Filter = o => o is PickerColumn c && matches(c);
-        ApplyGrouping();
+        ArgumentNullException.ThrowIfNull(matches);
+        ColumnsView = new RuleColumnView(_allColumns, c => matches(c), _collapsedGroups);
     }
 
-    /// <summary>Applies Mapped / Required / Unmapped / Disabled grouping.</summary>
-    public void ApplyGrouping()
-    {
-        if (ColumnsView is not CollectionView view)
-            return;
-        using (view.DeferRefresh())
-        {
-            view.SortDescriptions.Clear();
-            view.SortDescriptions.Add(new SortDescription(nameof(PickerColumn.GroupOrder),
-                ListSortDirection.Ascending));
-            view.SortDescriptions.Add(
-                new SortDescription(nameof(PickerColumn.DisplayName), ListSortDirection.Ascending));
-            view.GroupDescriptions.Clear();
-            view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(PickerColumn.GroupName)));
-        }
-    }
+    /// <summary>Rebuilds the grouped view after the column list or the filter changed.</summary>
+    public void ApplyGrouping() => ColumnsView?.Refresh();
 
     private void RebuildChips(Func<PickerColumn, bool> isRequired)
     {

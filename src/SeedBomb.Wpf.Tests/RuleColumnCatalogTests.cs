@@ -1,16 +1,13 @@
-using SeedBomb.Wpf.Tests.Views;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Metadata;
 using SeedBomb.ViewModels;
-using System.Windows.Data;
 using Xunit;
 
 namespace SeedBomb.Wpf.Tests;
 
-[Collection("StaUi")]
 public sealed class RuleColumnCatalogTests
 {
-    [StaFact]
+    [Fact]
     public void Groups_sort_by_display_name_after_bind_filter_and_reset()
     {
         var catalog = new RuleColumnCatalog();
@@ -46,8 +43,8 @@ public sealed class RuleColumnCatalogTests
         catalog.SetFilterKey("Disabled");
         catalog.ApplyGrouping();
         Assert.Equal(new[] { "Alpha", "Zulu" },
-            catalog.ColumnsView.Cast<PickerColumn>().Select(c => c.DisplayName));
-        Assert.All(catalog.ColumnsView.Cast<PickerColumn>(), c => Assert.False(c.IsSelectable));
+            catalog.ColumnsView!.Rows.OfType<PickerColumn>().Select(c => c.DisplayName));
+        Assert.All(catalog.ColumnsView!.Rows.OfType<PickerColumn>(), c => Assert.False(c.IsSelectable));
         catalog.SetFilterKey("All");
         Reset();
         catalog.ApplyGrouping();
@@ -60,15 +57,15 @@ public sealed class RuleColumnCatalogTests
 
         void AssertGroups(params string[] expectedNames)
         {
-            var groups = catalog.ColumnsView!.Groups!.Cast<CollectionViewGroup>().ToArray();
+            var groups = catalog.ColumnsView!.Groups;
             Assert.Equal(new[] { "Mapped", "Unmapped · required", "Unmapped", "Disabled" },
-                groups.Select(g => (string)g.Name));
+                groups.Select(g => g.Name));
             foreach (var group in groups)
-                Assert.Equal(expectedNames, group.Items.Cast<PickerColumn>().Select(c => c.DisplayName));
+                Assert.Equal(expectedNames, group.Items.Select(c => c.DisplayName));
         }
     }
 
-    [StaFact]
+    [Fact]
     public void Created_on_row_points_to_record_created_on()
     {
         var catalog = new RuleColumnCatalog();

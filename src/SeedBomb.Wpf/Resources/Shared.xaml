@@ -15,6 +15,7 @@
     <converters:AuthTypeToVisibilityConverter x:Key="AuthTypeToVisibility" />
     <converters:IdEqualsToVisibilityConverter x:Key="IdEqualsToVisibilityConverter" />
     <converters:RunOutcomeGlyphConverter x:Key="RunOutcomeGlyphConverter" />
+    <converters:IsColumnGroupHeaderConverter x:Key="IsColumnGroupHeaderConverter" />
 
     <!-- ==================================================================
          1. Current tokens — the ONLY keys views bind to.

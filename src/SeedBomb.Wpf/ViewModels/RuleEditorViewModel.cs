@@ -211,7 +211,7 @@ public sealed partial class RuleEditorViewModel : ObservableObject, INotifyDataE
     public string PreviewFooterLabel => $"Sampled from {_recordCount:N0} rows";
 
     /// <summary>Grouped view. Null after the metadata ctor — tests must not touch it.</summary>
-    public ICollectionView? ColumnsView => _catalog.ColumnsView;
+    public RuleColumnView? ColumnsView => _catalog.ColumnsView;
 
     // ── Picker ────────────────────────────────────────────────────────────────
 
@@ -227,19 +227,54 @@ public sealed partial class RuleEditorViewModel : ObservableObject, INotifyDataE
     {
         OnPropertyChanged(nameof(SettableColumns));
         OnPropertyChanged(nameof(ExcludedColumns));
-        ColumnsView?.Refresh();
+        RebuildRows(() => ColumnsView?.Refresh());
     }
 
     [ObservableProperty] private PickerColumn? _selectedColumn;
 
     partial void OnSelectedColumnChanged(PickerColumn? value)
     {
+        if (_rebuildingRows)
+            return;
         LoadDraftForColumn(value);
         // RelayCommand doesn't auto-hook CommandManager.RequerySuggested — without this, a button
         // bound to one of these commands (Cancel; Delete rule's mapped-state check) can bind while
         // SelectedColumn is still null/unmapped and never re-query CanExecute again.
         CancelRuleCommand.NotifyCanExecuteChanged();
         DeleteRuleCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>Collapses or expands a column group without losing the selected column.</summary>
+    [RelayCommand]
+    private void ToggleColumnGroup(string groupName)
+    {
+        RebuildRows(() => ColumnsView?.Toggle(groupName));
+    }
+
+    private bool _rebuildingRows;
+
+    // The bound list writes null into SelectedColumn when its rows are cleared. Keep the selection
+    // and the unsaved draft unless the column no longer passes the filter.
+    private void RebuildRows(Action rebuild)
+    {
+        var selected = SelectedColumn;
+        _rebuildingRows = true;
+        try
+        {
+            rebuild();
+            SelectedColumn = null; // forces a change, so the list highlights a row that just reappeared
+            SelectedColumn = selected;
+        }
+        finally
+        {
+            _rebuildingRows = false;
+        }
+
+        // Groups, not Rows: a column inside a collapsed group is still present. By name, because
+        // ResetFromMetadata rebuilds the records.
+        if (selected is not null && ColumnsView is { } view
+            && !view.Groups.Any(g => g.Items.Any(c => c.LogicalName == selected.LogicalName)))
+            SelectedColumn = null;
     }
 
     /// <summary>
@@ -705,8 +740,11 @@ public sealed partial class RuleEditorViewModel : ObservableObject, INotifyDataE
     {
         var selectedName = SelectedColumn?.LogicalName;
         ResetFromMetadata(meta);
-        _catalog.BindView(MatchesColumnFilter);
-        OnPropertyChanged(nameof(ColumnsView));
+        RebuildRows(() =>
+        {
+            _catalog.BindView(MatchesColumnFilter);
+            OnPropertyChanged(nameof(ColumnsView));
+        });
         IsMetadataAvailable = true;
         MetadataError = null;
         if (selectedName is not null)
@@ -735,8 +773,7 @@ public sealed partial class RuleEditorViewModel : ObservableObject, INotifyDataE
 
         SelectedColumn = null;
         ResetFromMetadata(meta);
-        _catalog.ApplyGrouping();
-        ColumnsView?.Refresh();
+        RebuildRows(() => ColumnsView?.Refresh());
         OnPropertyChanged(nameof(PreviewFooterLabel));
         SelectedColumn = _catalog.FirstSettable;
     }
@@ -748,8 +785,7 @@ public sealed partial class RuleEditorViewModel : ObservableObject, INotifyDataE
             return;
 
         _catalog.SetFilterKey(mode.Key);
-        _catalog.ApplyGrouping();
-        ColumnsView?.Refresh();
+        RebuildRows(() => ColumnsView?.Refresh());
     }
 
     [RelayCommand]
@@ -1007,7 +1043,7 @@ public sealed partial class RuleEditorViewModel : ObservableObject, INotifyDataE
             return;
         var name = SelectedColumn.LogicalName;
         ResetFromMetadata(meta);
-        ColumnsView?.Refresh();
+        RebuildRows(() => ColumnsView?.Refresh());
         SelectedColumn = _catalog.Find(name) ?? SelectedColumn;
     }
 

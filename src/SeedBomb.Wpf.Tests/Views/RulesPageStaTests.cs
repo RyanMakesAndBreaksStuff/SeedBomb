@@ -208,14 +208,16 @@ public sealed class RulesPageStaTests : IDisposable
     public void ColumnGroups_CollapseOnHeaderClick_AndStayCollapsedAcrossRefresh()
     {
         var (page, vm) = LoadRulesPageForProfileOnSta();
+        var selectedBefore = vm.SelectedColumn;
         var header = GroupHeader(page, "Disabled");
         Assert.True(header.IsChecked);
-        Assert.Contains(FindVisualChildren<ListBoxItem>(FindAncestor<GroupItem>(header)), i => i.IsVisible);
+        Assert.Contains(vm.ColumnsView!.Rows.OfType<PickerColumn>(), c => c.GroupName == "Disabled");
 
         InvokeClick(header);
         Flush();
         Assert.False(header.IsChecked);
-        Assert.DoesNotContain(FindVisualChildren<ListBoxItem>(FindAncestor<GroupItem>(header)), i => i.IsVisible);
+        Assert.DoesNotContain(vm.ColumnsView!.Rows.OfType<PickerColumn>(), c => c.GroupName == "Disabled");
+        Assert.Equal(selectedBefore, vm.SelectedColumn);
 
         // Every rule save refreshes the view, which regenerates the group containers.
         vm.ColumnsView!.Refresh();
@@ -223,6 +225,64 @@ public sealed class RulesPageStaTests : IDisposable
         Assert.False(GroupHeader(page, "Disabled").IsChecked);
         Assert.True(GroupHeader(page, "Unmapped").IsChecked);
         Assert.Empty(CapturedBindingErrors);
+    }
+
+    [StaFact]
+    public void SearchChange_KeepsSelectedColumnAndUnsavedDraft()
+    {
+        var (_, vm) = LoadRulesPageForProfileOnSta();
+        var selected = SelectNameAndEditDraft(vm);
+
+        vm.SearchText = "na";
+        Flush();
+
+        Assert.Equal(selected, vm.SelectedColumn);
+        Assert.Equal("unsaved", vm.ConstantText);
+        Assert.Empty(CapturedBindingErrors);
+    }
+
+    [StaFact]
+    public void ChipChange_KeepsSelectedColumnAndUnsavedDraft()
+    {
+        var (_, vm) = LoadRulesPageForProfileOnSta(nameRequired: true);
+        var selected = SelectNameAndEditDraft(vm);
+
+        vm.SetColumnFilterModeCommand.Execute(vm.ColumnFilterModes.Single(m => m.Key == "Required"));
+        Flush();
+
+        Assert.Equal(selected, vm.SelectedColumn);
+        Assert.Equal("unsaved", vm.ConstantText);
+        Assert.Empty(CapturedBindingErrors);
+    }
+
+    [StaFact]
+    public void CollapsingTheSelectedGroup_KeepsSelectedColumnAndUnsavedDraft()
+    {
+        var (page, vm) = LoadRulesPageForProfileOnSta();
+        var selected = SelectNameAndEditDraft(vm);
+        var list = FindVisualChildren<ListBox>(page).Single(l => l.Items.OfType<ColumnGroupHeader>().Any());
+
+        InvokeClick(GroupHeader(page, "Unmapped"));
+        Flush();
+        Assert.DoesNotContain(selected, list.Items.Cast<object>());
+        Assert.Equal(selected, vm.SelectedColumn);
+        Assert.Equal("unsaved", vm.ConstantText);
+
+        InvokeClick(GroupHeader(page, "Unmapped"));
+        Flush();
+        Assert.Equal(selected, list.SelectedItem); // the highlight comes back with the row
+        Assert.Equal("unsaved", vm.ConstantText);
+        Assert.Empty(CapturedBindingErrors);
+    }
+
+    private static PickerColumn SelectNameAndEditDraft(RuleEditorViewModel vm)
+    {
+        var column = vm.SettableColumns.Single(c => c.LogicalName == "name");
+        vm.SelectedColumn = column;
+        vm.SelectedOp = "constant";
+        vm.ConstantText = "unsaved";
+        Flush();
+        return column;
     }
 
     [StaFact]
@@ -606,13 +666,15 @@ public sealed class RulesPageStaTests : IDisposable
     }
 
     // Profile path: the only one that creates the grouped ColumnsView.
-    private (RulesPage page, RuleEditorViewModel vm) LoadRulesPageForProfileOnSta()
+    private (RulesPage page, RuleEditorViewModel vm) LoadRulesPageForProfileOnSta(bool nameRequired = false)
     {
         EnsureApplication();
         StartBindingTrace();
         CapturedBindingErrors.Clear();
 
         var name = new StringAttributeMetadata { LogicalName = "name", IsValidForCreate = true, MaxLength = 20 };
+        if (nameRequired)
+            name.RequiredLevel = new AttributeRequiredLevelManagedProperty(AttributeRequiredLevel.ApplicationRequired);
         var calc = new StringAttributeMetadata { LogicalName = "calc", IsValidForCreate = false, MaxLength = 20 };
         var account = new EntityMetadata { LogicalName = "account" };
         account.GetType().GetProperty("Attributes")!.SetValue(account, new AttributeMetadata[] { name, calc });
@@ -648,7 +710,7 @@ public sealed class RulesPageStaTests : IDisposable
 
     private static ToggleButton GroupHeader(DependencyObject root, string group) =>
         FindVisualChildren<ToggleButton>(root)
-            .Single(t => t.DataContext is CollectionViewGroup g && Equals(g.Name, group));
+            .Single(t => t.DataContext is ColumnGroupHeader { Name: var n } && n == group);
 
     private (ConnectionsPage page, ConnectionManagerViewModel vm) LoadConnectionsPageOnSta()
     {
