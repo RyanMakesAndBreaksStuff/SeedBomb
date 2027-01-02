@@ -18,7 +18,7 @@ public sealed class ConnectionManagerViewModelTests : IDisposable
 {
     private readonly List<string> _tempDirs = [];
 
-    public ConnectionManagerViewModelTests() => RunViewModelTests.UseInlineRetryNotifications();
+    
 
 
     [Fact]
@@ -982,7 +982,6 @@ public sealed class ConnectionManagerViewModelTests : IDisposable
 
     public void Dispose()
     {
-        RunViewModel.UiDispatcher = null;
         foreach (var dir in _tempDirs)
         {
             try { Directory.Delete(dir, recursive: true); }

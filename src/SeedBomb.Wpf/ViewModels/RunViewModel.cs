@@ -59,7 +59,8 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
     private int _lastActivityRepeats;
     private readonly Dictionary<string, int> _tableWritten = new(StringComparer.OrdinalIgnoreCase);
     private readonly System.Diagnostics.Stopwatch _runClock = new();
-    private System.Windows.Threading.DispatcherTimer? _clockTimer;
+    private IUiTimer? _clockTimer;
+    private readonly IUiDispatcher _ui;
 
     private GenerationConfig? _lastConfig;
     private CancellationTokenSource? _runCts;
@@ -76,12 +77,6 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
     /// <summary>Tests set this to skip the risky-Bogus content dialog.</summary>
     internal Func<Task<bool>>? ConfirmRiskyBogus { get; set; }
 
-    /// <summary>
-    /// Test seam for the dispatcher that receives <see cref="IAuthService.ActiveProfileChanged"/>.
-    /// Null uses <see cref="System.Windows.Application.Current"/> when that dispatcher is still alive.
-    /// </summary>
-    internal static Func<System.Windows.Threading.Dispatcher?>? UiDispatcher { get; set; }
-
     /// <summary>Test seam: overrides the export destination. Null uses the real Downloads folder.</summary>
     internal string? ExportDirectoryOverride { get; set; }
 
@@ -97,6 +92,9 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
     /// <param name="sessionGate">
     /// Process-wide run/session gate. Null (existing fixtures) does not coordinate with profile switches.
     /// </param>
+    /// <param name="dispatcher">
+    /// UI-thread dispatcher for retry notifications and the elapsed clock. Null runs inline with a timer that never ticks.
+    /// </param>
     public RunViewModel(
         IWpfGenerationService? generation = null,
         IDialogService? contentDialogService = null,
@@ -106,7 +104,8 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
         ILogger<RunViewModel>? logger = null,
         IAuthService? auth = null,
         IRunHistoryService? history = null,
-        RunSessionGate? sessionGate = null)
+        RunSessionGate? sessionGate = null,
+        IUiDispatcher? dispatcher = null)
     {
         _generation = generation;
         _dialogs = contentDialogService;
@@ -117,6 +116,7 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
         _auth = auth;
         _history = history;
         _sessionGate = sessionGate;
+        _ui = dispatcher ?? new InlineUiDispatcher();
         _summaryView = this;
         if (_auth is not null)
             _auth.ActiveProfileChanged += OnActiveProfileChanged;
@@ -367,16 +367,7 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
     private static string HostOf(ConnectionProfile? profile) =>
         Uri.TryCreate(profile?.EnvironmentUrl, UriKind.Absolute, out var uri) ? uri.Host : string.Empty;
 
-    private void OnActiveProfileChanged(object? sender, EventArgs e)
-    {
-        // A shut-down Application dispatcher (headless runs after an STA test) must not swallow
-        // the notification: nothing is pumping it. Invoke on the caller instead.
-        var dispatcher = UiDispatcher?.Invoke() ?? System.Windows.Application.Current?.Dispatcher;
-        if (dispatcher is { HasShutdownStarted: false, Thread.IsAlive: true } && !dispatcher.CheckAccess())
-            dispatcher.BeginInvoke(NotifyRetryProfileChanged);
-        else
-            NotifyRetryProfileChanged();
-    }
+    private void OnActiveProfileChanged(object? sender, EventArgs e) => _ui.Post(NotifyRetryProfileChanged);
 
     private void NotifyRetryProfileChanged() => RetrySelectedCommand.NotifyCanExecuteChanged();
 
@@ -1030,19 +1021,13 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
 
     private void StartClock()
     {
-        _clockTimer ??= new System.Windows.Threading.DispatcherTimer(
-            System.Windows.Threading.DispatcherPriority.Background)
-        {
-            Interval = TimeSpan.FromSeconds(1),
-        };
-        _clockTimer.Tick -= OnClockTick;
-        _clockTimer.Tick += OnClockTick;
+        _clockTimer ??= _ui.CreateTimer(TimeSpan.FromSeconds(1), OnClockTick);
         _clockTimer.Start();
     }
 
     // The pipeline stops reporting during the link phases, so elapsed must come from a local
     // clock — sourcing it from ProgressUpdate.Elapsed froze the timer and read as "finished".
-    private void OnClockTick(object? sender, EventArgs e)
+    private void OnClockTick()
     {
         if (!IsRunning)
         {

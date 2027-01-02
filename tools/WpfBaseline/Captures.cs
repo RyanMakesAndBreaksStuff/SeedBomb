@@ -2,7 +2,7 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Threading;
+
 using Microsoft.Extensions.DependencyInjection;
 using SeedBomb.Core.Contracts;
 using SeedBomb.Services.About;
@@ -352,10 +352,7 @@ internal sealed class Captures
             }
             _runTask = null;
         }
-        var timer = typeof(RunViewModel).GetField("_clockTimer", BindingFlags.Instance | BindingFlags.NonPublic)
-            ?? throw new MissingFieldException(nameof(RunViewModel), "_clockTimer");
-        if (_run.IsRunning || _generate.IsRunning || _generation.IsHeld ||
-            timer.GetValue(_run) is DispatcherTimer { IsEnabled: true })
+        if (_run.IsRunning || _generate.IsRunning || _generation.IsHeld)
             throw new InvalidOperationException("The baseline run did not stop.");
     }
 

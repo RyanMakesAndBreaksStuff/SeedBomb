@@ -17,7 +17,7 @@
 
 No other view model changes: `ConnectionManagerViewModel`, `MainWindowViewModel` and `RuleEditorViewModel` use `SynchronizationContext`, which is portable. `RuleEditorViewModel` always posts when a context exists; leave it.
 
-- [ ] **Step 1: Establish the observable pre-change signal**
+- [x] **Step 1: Establish the observable pre-change signal**
 
 `src/SeedBomb.Wpf.Tests/WpfUiDispatcherTests.cs`:
 
@@ -108,13 +108,13 @@ public class WpfUiDispatcherTests
 }
 ```
 
-- [ ] **Step 2: Capture the current signal**
+- [x] **Step 2: Capture the current signal**
 
 Run: `dotnet build src/SeedBomb.Wpf.Tests/SeedBomb.Wpf.Tests.csproj -c Release`
 
 Expected: fails with `error CS0246` for `InlineUiDispatcher` and `WpfUiDispatcher`.
 
-- [ ] **Step 3: Implement the minimum fix**
+- [x] **Step 3: Implement the minimum fix**
 
 `src/SeedBomb.App/Services/Ui/IUiDispatcher.cs`:
 
@@ -257,7 +257,7 @@ public sealed class WpfUiDispatcher : IUiDispatcher
 - `RunViewModelTests.cs:847-902` (`ProfileChange_NotifiesRetryImmediately`): declare `Dispatcher? ui = null;` before `:847`; at `:847` pass `dispatcher: new WpfUiDispatcher(() => ui)` to `new RunViewModel(...)`; replace `:877` (`RunViewModel.UiDispatcher = () => dispatcher;`) with `ui = dispatcher;`; in the `finally`, delete only the `UseInlineRetryNotifications();` call (`:902`). The assertions at `:857, :865, :897` do not change.
 - `ConnectionManagerViewModelTests.cs`: delete the constructor at `:22` and the statement `RunViewModel.UiDispatcher = null;` at `:986`.
 
-- [ ] **Step 4: Confirm the signal changed, and nothing else did**
+- [x] **Step 4: Confirm the signal changed, and nothing else did**
 
 Run: WPF with `-- -class "SeedBomb.Wpf.Tests.WpfUiDispatcherTests"`
 
@@ -279,7 +279,7 @@ Run: BUILD, WPF, APP, TOOL.
 
 Expected: `0 Error(s)`; `SeedBomb.Wpf.Tests  Total: 439` (433 + 6); `SeedBomb.App.Tests  Total: 106`; `Failed: 0`; TOOL prints `0 Warning(s)`, `0 Error(s)`.
 
-- [ ] **Step 5: Commit the coherent change**
+- [x] **Step 5: Commit the coherent change**
 
 ```bash
 git add src/SeedBomb.App/Services/Ui/IUiDispatcher.cs src/SeedBomb.Wpf src/SeedBomb.Wpf.Tests tools/WpfBaseline/Captures.cs

@@ -219,6 +219,7 @@ public partial class App : Application
         sc.AddSingleton<IContentDialogService, ContentDialogService>();
         sc.AddSingleton<IDialogService, WpfDialogService>();
         sc.AddSingleton<INotifier, WpfNotifier>();
+        sc.AddSingleton<IUiDispatcher, WpfUiDispatcher>();
         sc.AddSingleton<TrayIconService>();
 
         // App services — all singleton (one app lifetime)

@@ -13,17 +13,8 @@ using Xunit;
 namespace SeedBomb.Wpf.Tests;
 
 [Collection("RunSession")]
-public sealed class RunViewModelTests : IDisposable
+public sealed class RunViewModelTests
 {
-    // Retry notifications go through RunViewModel.UiDispatcher, else Application.Current.Dispatcher. A
-    // StaUi test may own a live, non-pumping Application at the same time, so this collection pins the
-    // caller's own dispatcher: notifications run inline and deterministically.
-    public RunViewModelTests() => UseInlineRetryNotifications();
-
-    public void Dispose() => RunViewModel.UiDispatcher = null;
-
-    internal static void UseInlineRetryNotifications() => RunViewModel.UiDispatcher = () => Dispatcher.CurrentDispatcher;
-
     [Theory]
     [InlineData(-2147015902)] // Number of requests exceeded the limit
     [InlineData(-2147015903)] // Combined execution time exceeded the limit
@@ -843,7 +834,8 @@ public sealed class RunViewModelTests : IDisposable
         var profileA = Profile("A", "https://a.crm.dynamics.com");
         var profileB = Profile("B", "https://b.crm.dynamics.com");
         var auth = new MutableAuth { ActiveProfile = profileA, CurrentUserDisplayName = "ada" };
-        var vm = new RunViewModel(generation: Generation(result: Throttled()).Object, auth: auth);
+        Dispatcher? ui = null;
+        var vm = new RunViewModel(generation: Generation(result: Throttled()).Object, auth: auth, dispatcher: new WpfUiDispatcher(() => ui));
         await vm.ExecuteAsync(AccountConfig(), TestContext.Current.CancellationToken);
         var selected = Assert.Single(vm.RejectionGroups, g => g.IsRetryable).IsSelectedForRetry;
         Assert.True(vm.RetrySelectedCommand.CanExecute(null));
@@ -873,7 +865,7 @@ public sealed class RunViewModelTests : IDisposable
             var dispatcher = Dispatcher.CurrentDispatcher;
             pumping = new DispatcherFrame();
             uiThread = Environment.CurrentManagedThreadId;
-            RunViewModel.UiDispatcher = () => dispatcher;
+            ui = dispatcher;
             started.TrySetResult();
             Dispatcher.PushFrame(pumping);
             dispatcher.InvokeShutdown();
@@ -898,7 +890,6 @@ public sealed class RunViewModelTests : IDisposable
         }
         finally
         {
-            UseInlineRetryNotifications();
             if (pumping is not null)
                 pumping.Continue = false;
         }
