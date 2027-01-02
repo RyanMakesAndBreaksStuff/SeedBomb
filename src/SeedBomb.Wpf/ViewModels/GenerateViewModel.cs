@@ -12,10 +12,9 @@ using SeedBomb.Services.Generation;
 using SeedBomb.Services.Navigation;
 using SeedBomb.Services.Profiles;
 using SeedBomb.Services.Settings;
+using SeedBomb.Services.Ui;
 using SeedBomb.ViewModels.Controls;
 using SeedBomb.Views.Pages;
-using Wpf.Ui;
-using Wpf.Ui.Extensions;
 
 namespace SeedBomb.ViewModels;
 
@@ -60,9 +59,9 @@ public sealed record ReviewSnapshot(
 public sealed partial class GenerateViewModel : ViewModelBase, IDisposable, IProfileBoard
 {
     private readonly ISettingsService _settingsService;
-    private readonly ISnackbarService _snackbar;
+    private readonly INotifier _snackbar;
     private readonly IMetadataProvider _metadataProvider;
-    private readonly IContentDialogService _contentDialogService;
+    private readonly IDialogService _contentDialogService;
     private readonly ILogger<GenerateViewModel> _logger;
     private readonly IAppNavigator? _navigator;
     private readonly MainWindowViewModel? _mainWindow;
@@ -92,11 +91,11 @@ public sealed partial class GenerateViewModel : ViewModelBase, IDisposable, IPro
     /// <param name="mainWindow">Shell view-model; when provided, Generate reloads on connection switch.</param>
     public GenerateViewModel(
         ISettingsService settingsService,
-        ISnackbarService snackbar,
+        INotifier snackbar,
         ILogger<GenerateViewModel> logger,
         IMetadataProvider metadataProvider,
         IProfileService profileService,
-        IContentDialogService contentDialogService,
+        IDialogService contentDialogService,
         RunViewModel run,
         RulesNavigationRequest? rulesRequest = null,
         IAppNavigator? navigator = null,
@@ -146,7 +145,7 @@ public sealed partial class GenerateViewModel : ViewModelBase, IDisposable, IPro
         _draftFailureShown = true;
         _snackbar.Show("Generate draft",
             $"Couldn't {action} the draft: {ex.Message}. The board may not match after a restart.",
-            Wpf.Ui.Controls.ControlAppearance.Caution, null, TimeSpan.FromSeconds(6));
+            NotificationKind.Caution, TimeSpan.FromSeconds(6));
     }
 
     private void OnConnectionReloadRequested(object? sender, EventArgs e) =>
@@ -193,7 +192,7 @@ public sealed partial class GenerateViewModel : ViewModelBase, IDisposable, IPro
         {
             _logger.LogError(ex, "Failed to initialise the Generate page");
             _snackbar.Show("Couldn't load the Generate page", ex.Message,
-                Wpf.Ui.Controls.ControlAppearance.Danger, null, TimeSpan.FromSeconds(6));
+                NotificationKind.Danger, TimeSpan.FromSeconds(6));
         }
     }
 
@@ -575,8 +574,7 @@ public sealed partial class GenerateViewModel : ViewModelBase, IDisposable, IPro
             _snackbar.Show(
                 "Rules metadata failed",
                 ex.Message,
-                Wpf.Ui.Controls.ControlAppearance.Danger,
-                null,
+                NotificationKind.Danger,
                 TimeSpan.FromSeconds(5));
         }
     }
@@ -838,7 +836,7 @@ public sealed partial class GenerateViewModel : ViewModelBase, IDisposable, IPro
                 Run.ReportRunFailure(new OperationCanceledException());
             else if (LastResult.FatalError is not null)
                 _snackbar.Show("Run stopped", Run.LastFailureMessage,
-                    Wpf.Ui.Controls.ControlAppearance.Danger, null, TimeSpan.FromSeconds(10));
+                    NotificationKind.Danger, TimeSpan.FromSeconds(10));
             else
                 ReportOutcome(LastResult);
             if (!Run.KeepWindowOpen)
@@ -885,9 +883,8 @@ public sealed partial class GenerateViewModel : ViewModelBase, IDisposable, IPro
             Run.OutcomeHeadline,
             $"Created {result.TotalRecords:N0} records",
             result.Errors.Count == 0
-                ? Wpf.Ui.Controls.ControlAppearance.Success
-                : Wpf.Ui.Controls.ControlAppearance.Caution,
-            null,
+                ? NotificationKind.Success
+                : NotificationKind.Caution,
             TimeSpan.FromSeconds(result.Errors.Count == 0 ? 3 : 5));
 
     private bool CanStartGenerate() =>
@@ -924,7 +921,7 @@ public sealed partial class GenerateViewModel : ViewModelBase, IDisposable, IPro
         if (IsRunning)
             _snackbar.Show("Profile queued",
                 $"“{report.ProfileName}” loads onto the board when the current run finishes.",
-                Wpf.Ui.Controls.ControlAppearance.Info, null, TimeSpan.FromSeconds(5));
+                NotificationKind.Info, TimeSpan.FromSeconds(5));
         _profileBridge.ApplyImportReport(report);
     }
 

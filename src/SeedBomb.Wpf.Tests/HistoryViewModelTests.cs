@@ -2,8 +2,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using SeedBomb.Services.History;
 using SeedBomb.ViewModels;
-using Wpf.Ui;
-using Wpf.Ui.Controls;
+using SeedBomb.Services.Ui;
 using Xunit;
 
 namespace SeedBomb.Wpf.Tests;
@@ -66,7 +65,7 @@ public sealed class HistoryViewModelTests
         history.Setup(h => h.GetRunsAsync(It.IsAny<CancellationToken>()))
             .ThrowsAsync(new IOException("history corrupt"));
 
-        var snackbar = new Mock<ISnackbarService>();
+        var snackbar = new Mock<INotifier>();
         var vm = new HistoryViewModel(
             history.Object, Mock.Of<ILogger<HistoryViewModel>>(), snackbar: snackbar.Object);
 
@@ -74,7 +73,7 @@ public sealed class HistoryViewModelTests
 
         snackbar.Verify(s => s.Show(
             "Couldn't load run history", "history corrupt",
-            ControlAppearance.Danger, null, It.IsAny<TimeSpan>()),
+            NotificationKind.Danger, It.IsAny<TimeSpan>()),
             Times.Once);
     }
 
@@ -86,14 +85,14 @@ public sealed class HistoryViewModelTests
         history.Setup(h => h.TakeLoadWarning())
             .Returns("Run history could not be read, so SeedBomb started without it.");
 
-        var snackbar = new Mock<ISnackbarService>();
+        var snackbar = new Mock<INotifier>();
         var vm = new HistoryViewModel(history.Object, Mock.Of<ILogger<HistoryViewModel>>(), snackbar: snackbar.Object);
 
         await vm.LoadCommand.ExecuteAsync(null);
 
         snackbar.Verify(s => s.Show(
             "Run history", "Run history could not be read, so SeedBomb started without it.",
-            ControlAppearance.Caution, null, It.IsAny<TimeSpan>()),
+            NotificationKind.Caution, It.IsAny<TimeSpan>()),
             Times.Once);
     }
 
@@ -116,7 +115,7 @@ public sealed class HistoryViewModelTests
         history.Setup(h => h.ClearAsync(It.IsAny<CancellationToken>()))
             .ThrowsAsync(new IOException("locked"));
 
-        var snackbar = new Mock<ISnackbarService>();
+        var snackbar = new Mock<INotifier>();
         var vm = new HistoryViewModel(
             history.Object, Mock.Of<ILogger<HistoryViewModel>>(), snackbar: snackbar.Object)
         {
@@ -127,7 +126,7 @@ public sealed class HistoryViewModelTests
 
         snackbar.Verify(s => s.Show(
             "Couldn't clear history", "locked",
-            ControlAppearance.Danger, null, It.IsAny<TimeSpan>()),
+            NotificationKind.Danger, It.IsAny<TimeSpan>()),
             Times.Once);
     }
 
@@ -201,7 +200,7 @@ public sealed class HistoryViewModelTests
         var history = new Mock<IRunHistoryService>();
         history.Setup(h => h.GetRunsAsync(It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
-        var snackbar = new Mock<ISnackbarService>();
+        var snackbar = new Mock<INotifier>();
         var vm = new HistoryViewModel(
             history.Object, Mock.Of<ILogger<HistoryViewModel>>(), snackbar: snackbar.Object);
         await vm.LoadCommand.ExecuteAsync(null);
@@ -214,15 +213,15 @@ public sealed class HistoryViewModelTests
             snackbar
                 .Setup(s => s.Show(
                     "History exported", It.IsAny<string>(),
-                    ControlAppearance.Success, null, It.IsAny<TimeSpan>()))
-                .Callback<string, string, ControlAppearance, IconElement?, TimeSpan>(
-                    (_, message, _, _, _) => exportedPath = message);
+                    NotificationKind.Success, It.IsAny<TimeSpan>()))
+                .Callback<string, string, NotificationKind, TimeSpan>(
+                    (_, message, _, _) => exportedPath = message);
 
             await vm.ExportCsvCommand.ExecuteAsync(null);
 
             snackbar.Verify(s => s.Show(
                 "History exported", It.IsAny<string>(),
-                ControlAppearance.Success, null, It.IsAny<TimeSpan>()),
+                NotificationKind.Success, It.IsAny<TimeSpan>()),
                 Times.Once);
             Assert.False(string.IsNullOrWhiteSpace(exportedPath));
             Assert.Equal(exportDir.FullName, Path.GetDirectoryName(exportedPath));

@@ -14,8 +14,7 @@ using SeedBomb.Services.Settings;
 using SeedBomb.ViewModels;
 using SeedBomb.ViewModels.Controls;
 using SeedBomb.Views.Pages;
-using Wpf.Ui;
-using Wpf.Ui.Controls;
+using SeedBomb.Services.Ui;
 using Xunit;
 
 namespace SeedBomb.Wpf.Tests;
@@ -115,8 +114,7 @@ public sealed class GenerateViewModelStepTests
             s => s.Show(
                 "Rules metadata failed",
                 "org unreachable",
-                ControlAppearance.Danger,
-                null,
+                NotificationKind.Danger,
                 It.IsAny<TimeSpan>()),
             Times.Once);
     }
@@ -332,11 +330,11 @@ public sealed class GenerateViewModelStepTests
 
         var viewModel = new GenerateViewModel(
             settingsMock.Object,
-            Mock.Of<ISnackbarService>(),
+            Mock.Of<INotifier>(),
             Mock.Of<ILogger<GenerateViewModel>>(),
             Mock.Of<IMetadataProvider>(),
             Mock.Of<IProfileService>(),
-            Mock.Of<IContentDialogService>(),
+            Mock.Of<IDialogService>(),
             new RunViewModel(Mock.Of<IWpfGenerationService>()));
 
         var notified = new List<string>();
@@ -378,8 +376,7 @@ public sealed class GenerateViewModelStepTests
             s => s.Show(
                 "Completed with 100 rejected rows",
                 "Created 1 records",
-                ControlAppearance.Caution,
-                null,
+                NotificationKind.Caution,
                 It.IsAny<TimeSpan>()),
             Times.Once);
     }
@@ -437,7 +434,7 @@ public sealed class GenerateViewModelStepTests
 
         snackbarMock.Verify(s => s.Show(
             "Generate draft", It.Is<string>(m => m.Contains("draft.json is locked")),
-            ControlAppearance.Caution, null, It.IsAny<TimeSpan>()), Times.Once);
+            NotificationKind.Caution, It.IsAny<TimeSpan>()), Times.Once);
     }
 
     [Fact]
@@ -447,9 +444,9 @@ public sealed class GenerateViewModelStepTests
         settingsMock.Setup(s => s.LoadAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new AppSettings(10, 250, 4));
         var viewModel = new GenerateViewModel(
-            settingsMock.Object, Mock.Of<ISnackbarService>(),
+            settingsMock.Object, Mock.Of<INotifier>(),
             Mock.Of<ILogger<GenerateViewModel>>(), Mock.Of<IMetadataProvider>(),
-            Mock.Of<IProfileService>(), Mock.Of<IContentDialogService>(),
+            Mock.Of<IProfileService>(), Mock.Of<IDialogService>(),
             new RunViewModel(Mock.Of<IWpfGenerationService>()));
 
         await viewModel.OnNavigatedToAsync();
@@ -486,9 +483,9 @@ public sealed class GenerateViewModelStepTests
         // and Edit rules on the Profiles page then inherited them.
         var request = new RulesNavigationRequest();
         var viewModel = new GenerateViewModel(
-            Mock.Of<ISettingsService>(), Mock.Of<ISnackbarService>(),
+            Mock.Of<ISettingsService>(), Mock.Of<INotifier>(),
             Mock.Of<ILogger<GenerateViewModel>>(), Mock.Of<IMetadataProvider>(),
-            Mock.Of<IProfileService>(), Mock.Of<IContentDialogService>(),
+            Mock.Of<IProfileService>(), Mock.Of<IDialogService>(),
             new RunViewModel(Mock.Of<IWpfGenerationService>()),
             request,
             Mock.Of<IAppNavigator>());
@@ -557,9 +554,9 @@ public sealed class GenerateViewModelStepTests
     {
         var profiles = new Mock<IProfileService>();
         var viewModel = new GenerateViewModel(
-            Mock.Of<ISettingsService>(), Mock.Of<ISnackbarService>(),
+            Mock.Of<ISettingsService>(), Mock.Of<INotifier>(),
             Mock.Of<ILogger<GenerateViewModel>>(), Mock.Of<IMetadataProvider>(),
-            profiles.Object, Mock.Of<IContentDialogService>(),
+            profiles.Object, Mock.Of<IDialogService>(),
             new RunViewModel(Mock.Of<IWpfGenerationService>()))
         {
             ConfirmReset = () => Task.FromResult(true),
@@ -678,11 +675,11 @@ public sealed class GenerateViewModelStepTests
             var generationMock = new Mock<IWpfGenerationService>();
             var vm = new GenerateViewModel(
                 Mock.Of<ISettingsService>(),
-                Mock.Of<ISnackbarService>(),
+                Mock.Of<INotifier>(),
                 Mock.Of<ILogger<GenerateViewModel>>(),
                 Mock.Of<IMetadataProvider>(),
                 profiles,
-                Mock.Of<IContentDialogService>(),
+                Mock.Of<IDialogService>(),
                 new RunViewModel(generationMock.Object));
 
             var fieldRules = new FieldRulesViewModel();
@@ -765,7 +762,7 @@ public sealed class GenerateViewModelStepTests
         await viewModel.GenerateCommand.ExecuteAsync(null);
 
         snackbarMock.Verify(
-            s => s.Show("Couldn't save run history", "history.json is locked", ControlAppearance.Danger, null, It.IsAny<TimeSpan>()),
+            s => s.Show("Couldn't save run history", "history.json is locked", NotificationKind.Danger, It.IsAny<TimeSpan>()),
             Times.Once);
         Assert.Equal("", viewModel.Run.LastFailureMessage);
     }
@@ -778,9 +775,9 @@ public sealed class GenerateViewModelStepTests
         auth.SetupGet(a => a.ActiveProfile)
             .Returns(new ConnectionProfile { EnvironmentUrl = "https://contoso-prod.crm.dynamics.com" });
         var viewModel = new GenerateViewModel(
-            Mock.Of<ISettingsService>(), Mock.Of<ISnackbarService>(),
+            Mock.Of<ISettingsService>(), Mock.Of<INotifier>(),
             Mock.Of<ILogger<GenerateViewModel>>(), Mock.Of<IMetadataProvider>(), Mock.Of<IProfileService>(),
-            Mock.Of<IContentDialogService>(), new RunViewModel(Mock.Of<IWpfGenerationService>(), auth: auth.Object));
+            Mock.Of<IDialogService>(), new RunViewModel(Mock.Of<IWpfGenerationService>(), auth: auth.Object));
         viewModel.OnEntitiesChanged([new EntitySummary("account", "Account", false)]);
 
         Assert.Contains("to contoso-prod.crm.dynamics.com", viewModel.RunConfirmationLine, StringComparison.Ordinal);
@@ -790,14 +787,14 @@ public sealed class GenerateViewModelStepTests
         out Mock<IWpfGenerationService> generationMock,
         out Mock<IMetadataProvider> metadataMock,
         out Mock<IRunHistoryService> historyMock,
-        out Mock<ISnackbarService> snackbarMock,
+        out Mock<INotifier> snackbarMock,
         IProfileService? profileService = null,
         ILogger<GenerateViewModel>? logger = null)
     {
         generationMock = new Mock<IWpfGenerationService>();
         metadataMock = new Mock<IMetadataProvider>();
         historyMock = new Mock<IRunHistoryService>();
-        snackbarMock = new Mock<ISnackbarService>();
+        snackbarMock = new Mock<INotifier>();
 
         return new GenerateViewModel(
             Mock.Of<ISettingsService>(),
@@ -805,7 +802,7 @@ public sealed class GenerateViewModelStepTests
             logger ?? Mock.Of<ILogger<GenerateViewModel>>(),
             metadataMock.Object,
             profileService ?? Mock.Of<IProfileService>(),
-            Mock.Of<IContentDialogService>(),
+            Mock.Of<IDialogService>(),
             new RunViewModel(generationMock.Object, snackbar: snackbarMock.Object, history: historyMock.Object));
     }
 
@@ -818,9 +815,9 @@ public sealed class GenerateViewModelStepTests
     /// <summary>Wires the Rules-page handoff so <c>EditRulesCommand</c> fills <paramref name="request"/>.</summary>
     private static GenerateViewModel CreateViewModelWithRulesRequest(RulesNavigationRequest request) =>
         new(
-            Mock.Of<ISettingsService>(), Mock.Of<ISnackbarService>(),
+            Mock.Of<ISettingsService>(), Mock.Of<INotifier>(),
             Mock.Of<ILogger<GenerateViewModel>>(), Mock.Of<IMetadataProvider>(),
-            Mock.Of<IProfileService>(), Mock.Of<IContentDialogService>(),
+            Mock.Of<IProfileService>(), Mock.Of<IDialogService>(),
             new RunViewModel(Mock.Of<IWpfGenerationService>()),
             request,
             Mock.Of<IAppNavigator>());
@@ -838,7 +835,7 @@ public sealed class GenerateViewModelStepTests
         out Mock<IWpfGenerationService> generationMock,
         out Mock<IMetadataProvider> metadataMock,
         out Mock<IRunHistoryService> historyMock,
-        out Mock<ISnackbarService> snackbarMock)
+        out Mock<INotifier> snackbarMock)
     {
         var meta = BuildAccountMetadata();
         var viewModel = CreateViewModel(out generationMock, out metadataMock, out historyMock, out snackbarMock);
@@ -987,9 +984,9 @@ public sealed class GenerateViewModelStepTests
         var history = new Mock<IRunHistoryService>();
         var request = new RulesNavigationRequest();
         var viewModel = new GenerateViewModel(
-            Mock.Of<ISettingsService>(), Mock.Of<ISnackbarService>(),
+            Mock.Of<ISettingsService>(), Mock.Of<INotifier>(),
             Mock.Of<ILogger<GenerateViewModel>>(), Mock.Of<IMetadataProvider>(),
-            Mock.Of<IProfileService>(), Mock.Of<IContentDialogService>(),
+            Mock.Of<IProfileService>(), Mock.Of<IDialogService>(),
             new RunViewModel(generation.Object, history: history.Object),
             request,
             Mock.Of<IAppNavigator>());

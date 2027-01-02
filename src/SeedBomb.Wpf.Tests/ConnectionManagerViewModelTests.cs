@@ -7,8 +7,7 @@ using SeedBomb.Services.Generation;
 using SeedBomb.Services.Settings;
 using SeedBomb.ViewModels;
 using SeedBomb.Wpf.Tests.Views;
-using Wpf.Ui;
-using Wpf.Ui.Controls;
+using SeedBomb.Services.Ui;
 using Xunit;
 using static SeedBomb.Wpf.Tests.ConnectionManagerViewModelTests;
 
@@ -295,8 +294,8 @@ public sealed class ConnectionManagerViewModelTests : IDisposable
         profiles.Setup(p => p.GetLastUsedAsync(It.IsAny<CancellationToken>())).ReturnsAsync((ConnectionProfile?)null);
 
         // Simulates a dialog host that isn't registered yet (e.g. shown before MainWindow loads).
-        var dialogs = new Mock<IContentDialogService>();
-        dialogs.Setup(d => d.ShowAsync(It.IsAny<ContentDialog>(), It.IsAny<CancellationToken>()))
+        var dialogs = new Mock<IDialogService>();
+        dialogs.Setup(d => d.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
             .ThrowsAsync(new InvalidOperationException("no dialog host registered"));
 
         var vm = new ConnectionManagerViewModel(
@@ -1025,8 +1024,8 @@ public sealed class ConnectionManagerSessionStaTests
         var inConfirm = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var releaseConfirm = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         int? acquiredDuringConfirm = null;
-        var dialogs = new Mock<IContentDialogService>();
-        dialogs.Setup(d => d.ShowAsync(It.IsAny<ContentDialog>(), It.IsAny<CancellationToken>()))
+        var dialogs = new Mock<IDialogService>();
+        dialogs.Setup(d => d.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
             .Returns(async () =>
             {
                 var probe = gate.AcquireAsync(TestContext.Current.CancellationToken);
@@ -1035,7 +1034,7 @@ public sealed class ConnectionManagerSessionStaTests
                     probe.Result.Dispose();
                 inConfirm.TrySetResult();
                 await releaseConfirm.Task;
-                return ContentDialogResult.Primary;
+                return true;
             });
         var heldDuringSignOut = false;
         auth.SignOutHandler = async _ =>

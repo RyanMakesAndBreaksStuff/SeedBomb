@@ -1,7 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
 using SeedBomb.Services.Dataverse;
-using Wpf.Ui;
+using SeedBomb.Services.Ui;
 
 namespace SeedBomb.ViewModels;
 
@@ -79,7 +79,7 @@ public sealed partial class OptionChoice : ObservableObject
 /// <param name="Logger">Rules-page logger; null in tests.</param>
 /// <param name="Picker">Lookup record picker; null when lookup pick is unavailable.</param>
 public sealed record RuleEditorServices(
-    IContentDialogService? Dialogs = null,
-    ISnackbarService? Snackbar = null,
+    IDialogService? Dialogs = null,
+    INotifier? Snackbar = null,
     ILogger<RuleEditorViewModel>? Logger = null,
     ILookupRecordPicker? Picker = null);

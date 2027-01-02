@@ -4,9 +4,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Metadata;
 using SeedBomb.Services.Dataverse;
+using SeedBomb.Services.Ui;
 using System.ServiceModel;
-using Wpf.Ui;
-using Wpf.Ui.Controls;
 
 namespace SeedBomb.ViewModels;
 
@@ -105,11 +104,11 @@ public sealed class RuleMetadataLoader
 
     /// <summary>Logs the metadata-fetch failure; the caller owns UI error state.</summary>
     public static void LogFailure(
-        ILogger<RuleEditorViewModel>? logger, ISnackbarService? snackbar, Exception ex, string message)
+        ILogger<RuleEditorViewModel>? logger, INotifier? snackbar, Exception ex, string message)
     {
         logger?.LogError(ex, "Failed to load table metadata for the Rules page");
         snackbar?.Show("Couldn't load table metadata", message,
-            ControlAppearance.Danger, null, TimeSpan.FromSeconds(5));
+            NotificationKind.Danger, TimeSpan.FromSeconds(5));
     }
 
     /// <summary>Maps a live-fetch exception to the banner/snackbar copy.</summary>

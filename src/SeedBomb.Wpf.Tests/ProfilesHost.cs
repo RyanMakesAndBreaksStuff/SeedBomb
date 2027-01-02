@@ -4,7 +4,7 @@ using SeedBomb.Services;
 using SeedBomb.Services.Navigation;
 using SeedBomb.Services.Profiles;
 using SeedBomb.ViewModels;
-using Wpf.Ui;
+using SeedBomb.Services.Ui;
 
 namespace SeedBomb.Wpf.Tests;
 
@@ -27,7 +27,7 @@ internal static class ProfilesHost
         IProfileService profiles,
         RulesNavigationRequest? rulesRequest = null,
         IAppNavigator? navigator = null,
-        IContentDialogService? dialogs = null,
+        IDialogService? dialogs = null,
         IProfileBoard? board = null) =>
         new(profiles, board ?? Board().Object, Mock.Of<IFileDialogService>(), rulesRequest, navigator, dialogs);
 }

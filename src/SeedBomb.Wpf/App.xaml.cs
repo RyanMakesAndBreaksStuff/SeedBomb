@@ -16,6 +16,7 @@ using SeedBomb.Services.Navigation;
 using SeedBomb.Services.Profiles;
 using SeedBomb.Services.Settings;
 using SeedBomb.Services.Theme;
+using SeedBomb.Services.Ui;
 using SeedBomb.ViewModels;
 using SeedBomb.ViewModels.Controls;
 using SeedBomb.Views.Windows;
@@ -216,6 +217,8 @@ public partial class App : Application
         // WPF UI framework services
         sc.AddSingleton<ISnackbarService, SnackbarService>();
         sc.AddSingleton<IContentDialogService, ContentDialogService>();
+        sc.AddSingleton<IDialogService, WpfDialogService>();
+        sc.AddSingleton<INotifier, WpfNotifier>();
         sc.AddSingleton<TrayIconService>();
 
         // App services — all singleton (one app lifetime)
@@ -264,8 +267,8 @@ public partial class App : Application
         sc.AddSingleton<RunViewModel>();
         sc.AddTransient<RuleMetadataLoader>();
         sc.AddTransient(sp => new RuleEditorServices(
-            sp.GetService<IContentDialogService>(),
-            sp.GetService<ISnackbarService>(),
+            sp.GetService<IDialogService>(),
+            sp.GetService<INotifier>(),
             sp.GetService<Microsoft.Extensions.Logging.ILogger<RuleEditorViewModel>>(),
             sp.GetService<ILookupRecordPicker>()));
         sc.AddTransient<RuleEditorViewModel>();

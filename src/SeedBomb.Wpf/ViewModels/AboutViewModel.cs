@@ -1,9 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SeedBomb.Services.About;
+using SeedBomb.Services.Ui;
 using System.Collections.ObjectModel;
-using Wpf.Ui;
-using Wpf.Ui.Controls;
 
 namespace SeedBomb.ViewModels;
 
@@ -13,13 +12,13 @@ public sealed partial class AboutViewModel : ViewModelBase
     private readonly IThirdPartyNoticeService _notices;
     private readonly IUriLauncher _uriLauncher;
     private readonly IAboutDialogService _dialogs;
-    private readonly ISnackbarService? _snackbar;
+    private readonly INotifier? _snackbar;
 
     public AboutViewModel(
         IThirdPartyNoticeService notices,
         IUriLauncher uriLauncher,
         IAboutDialogService dialogs,
-        ISnackbarService? snackbar = null)
+        INotifier? snackbar = null)
     {
         ArgumentNullException.ThrowIfNull(notices);
         ArgumentNullException.ThrowIfNull(uriLauncher);
@@ -64,7 +63,7 @@ public sealed partial class AboutViewModel : ViewModelBase
         if (!_uriLauncher.TryOpen(url, out var error))
         {
             _snackbar?.Show("Could not open link", error,
-                ControlAppearance.Danger, null, TimeSpan.FromSeconds(6));
+                NotificationKind.Danger, TimeSpan.FromSeconds(6));
         }
     }
 

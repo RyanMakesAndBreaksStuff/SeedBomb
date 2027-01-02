@@ -8,6 +8,7 @@ using Microsoft.Xrm.Sdk.Metadata;
 using SeedBomb.Services.Dataverse;
 using SeedBomb.Services.Navigation;
 using SeedBomb.Services.Profiles;
+using SeedBomb.Services.Ui;
 using SeedBomb.ViewModels.Controls;
 using SeedBomb.Views.Pages;
 using System.Collections;
@@ -15,9 +16,6 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using System.Text.Json;
-using Wpf.Ui;
-using Wpf.Ui.Controls;
-using Wpf.Ui.Extensions;
 
 namespace SeedBomb.ViewModels;
 
@@ -46,8 +44,8 @@ public sealed partial class RuleEditorViewModel : ObservableObject, INotifyDataE
     private readonly IProfileService? _profiles;
     private readonly IAppNavigator? _navigator;
     private readonly RulesNavigationRequest? _request;
-    private readonly IContentDialogService? _dialogs;
-    private readonly ISnackbarService? _snackbar;
+    private readonly IDialogService? _dialogs;
+    private readonly INotifier? _snackbar;
     private readonly ILogger<RuleEditorViewModel>? _logger;
     private readonly ILookupRecordPicker? _picker;
     private readonly RulePreviewController _preview = new();
@@ -98,8 +96,8 @@ public sealed partial class RuleEditorViewModel : ObservableObject, INotifyDataE
         IProfileService profiles,
         IAppNavigator navigator,
         RulesNavigationRequest request,
-        IContentDialogService? dialogs = null,
-        ISnackbarService? snackbar = null,
+        IDialogService? dialogs = null,
+        INotifier? snackbar = null,
         ILogger<RuleEditorViewModel>? logger = null,
         ILookupRecordPicker? picker = null,
         IDataverseConnectionService? connection = null)
@@ -1508,7 +1506,7 @@ public sealed partial class RuleEditorViewModel : ObservableObject, INotifyDataE
     {
         _logger?.LogError(ex, "Failed to {Action}", action);
         _snackbar?.Show($"Couldn't {action}", ex.Message,
-            ControlAppearance.Danger, null, TimeSpan.FromSeconds(6));
+            NotificationKind.Danger, TimeSpan.FromSeconds(6));
         SetStoreFailure($"Couldn't {action}: {ex.Message}", retry);
     }
 

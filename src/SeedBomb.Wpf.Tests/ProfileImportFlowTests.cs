@@ -12,8 +12,7 @@ using SeedBomb.ViewModels.Controls;
 using SeedBomb.Wpf.Tests.Views;
 using System.Text.Json;
 using System.Windows.Threading;
-using Wpf.Ui;
-using Wpf.Ui.Controls;
+using SeedBomb.Services.Ui;
 using Xunit;
 
 namespace SeedBomb.Wpf.Tests;
@@ -272,11 +271,11 @@ public sealed class ProfileImportFlowTests : IDisposable
 
         var vm = new GenerateViewModel(
             Mock.Of<ISettingsService>(),
-            Mock.Of<ISnackbarService>(),
+            Mock.Of<INotifier>(),
             Mock.Of<ILogger<GenerateViewModel>>(),
             metadataMock.Object,
             Mock.Of<IProfileService>(),
-            Mock.Of<IContentDialogService>(),
+            Mock.Of<IDialogService>(),
             new RunViewModel(Mock.Of<IWpfGenerationService>()));
 
         var overrides = new FieldOverridesViewModel();
@@ -538,9 +537,9 @@ public sealed class ProfileImportFlowTests : IDisposable
             SynchronizationContext.SetSynchronizationContext(
                 new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
 
-        var dialogs = new Mock<IContentDialogService>();
-        dialogs.Setup(d => d.ShowAsync(It.IsAny<ContentDialog>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ContentDialogResult.None);
+        var dialogs = new Mock<IDialogService>();
+        dialogs.Setup(d => d.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+            .ReturnsAsync(false);
         var vm = ProfilesHost.Create(NewService(out _), dialogs: dialogs.Object, board: ProfilesHost.Board(dirty: true).Object);
 
         var write = WriteSourceAsync(HandTooledProfileJson);
@@ -548,7 +547,7 @@ public sealed class ProfileImportFlowTests : IDisposable
         var import = vm.ImportFromPathAsync(write.GetAwaiter().GetResult(), TestContext.Current.CancellationToken);
         Wait(import);
 
-        dialogs.Verify(d => d.ShowAsync(It.IsAny<ContentDialog>(), It.IsAny<CancellationToken>()), Times.Once);
+        dialogs.Verify(d => d.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Once);
         Assert.Null(vm.PendingImport);
 
         static void Wait(Task task)

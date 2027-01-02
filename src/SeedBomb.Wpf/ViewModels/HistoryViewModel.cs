@@ -4,10 +4,9 @@ using Microsoft.Extensions.Logging;
 using SeedBomb.Services.Export;
 using SeedBomb.Services.History;
 using SeedBomb.Services.Navigation;
+using SeedBomb.Services.Ui;
 using SeedBomb.Views.Pages;
 using System.Collections.ObjectModel;
-using Wpf.Ui;
-using Wpf.Ui.Controls;
 
 namespace SeedBomb.ViewModels;
 
@@ -27,8 +26,8 @@ public sealed partial class HistoryViewModel : ViewModelBase
     private readonly ILogger<HistoryViewModel> _logger;
     private readonly RunViewModel? _run;
     private readonly IAppNavigator? _navigator;
-    private readonly ISnackbarService? _snackbar;
-    private readonly IContentDialogService? _dialogs;
+    private readonly INotifier? _snackbar;
+    private readonly IDialogService? _dialogs;
     private CancellationTokenSource? _navCts;
 
     /// <summary>Test seam: overrides the export destination folder. Null uses the real Downloads folder.</summary>
@@ -49,8 +48,8 @@ public sealed partial class HistoryViewModel : ViewModelBase
         ILogger<HistoryViewModel> logger,
         RunViewModel? run = null,
         IAppNavigator? navigator = null,
-        ISnackbarService? snackbar = null,
-        IContentDialogService? dialogs = null)
+        INotifier? snackbar = null,
+        IDialogService? dialogs = null)
     {
         _historyService = historyService;
         _logger = logger;
@@ -116,7 +115,7 @@ public sealed partial class HistoryViewModel : ViewModelBase
             OnPropertyChanged(nameof(HistorySummary));
 
             if (_historyService.TakeLoadWarning() is { } warning)
-                _snackbar?.Show("Run history", warning, ControlAppearance.Caution, null, TimeSpan.FromSeconds(6));
+                _snackbar?.Show("Run history", warning, NotificationKind.Caution, TimeSpan.FromSeconds(6));
         }
         catch (OperationCanceledException)
         {
@@ -125,7 +124,7 @@ public sealed partial class HistoryViewModel : ViewModelBase
         {
             _logger.LogError(ex, "Failed to load run history");
             _snackbar?.Show("Couldn't load run history", ex.Message,
-                ControlAppearance.Danger, null, TimeSpan.FromSeconds(6));
+                NotificationKind.Danger, TimeSpan.FromSeconds(6));
         }
     }
 
@@ -149,7 +148,7 @@ public sealed partial class HistoryViewModel : ViewModelBase
         {
             _logger.LogError(ex, "Failed to clear history");
             _snackbar?.Show("Couldn't clear history", ex.Message,
-                ControlAppearance.Danger, null, TimeSpan.FromSeconds(6));
+                NotificationKind.Danger, TimeSpan.FromSeconds(6));
         }
     }
 
@@ -197,13 +196,13 @@ public sealed partial class HistoryViewModel : ViewModelBase
             await System.IO.File.WriteAllLinesAsync(path, lines);
             _logger.LogInformation("Exported history to {Path}", path);
             _snackbar?.Show("History exported", path,
-                ControlAppearance.Success, null, TimeSpan.FromSeconds(6));
+                NotificationKind.Success, TimeSpan.FromSeconds(6));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to export history CSV");
             _snackbar?.Show("Export failed", ex.Message,
-                ControlAppearance.Danger, null, TimeSpan.FromSeconds(6));
+                NotificationKind.Danger, TimeSpan.FromSeconds(6));
         }
     }
 

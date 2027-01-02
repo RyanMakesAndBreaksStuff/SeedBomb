@@ -7,8 +7,7 @@ using SeedBomb.Services.Dataverse;
 using SeedBomb.Services.Generation;
 using SeedBomb.Services.Settings;
 using SeedBomb.ViewModels;
-using Wpf.Ui;
-using Wpf.Ui.Controls;
+using SeedBomb.Services.Ui;
 using Xunit;
 
 namespace SeedBomb.Wpf.Tests;
@@ -49,7 +48,7 @@ public sealed class SettingsViewModelTests
         settings.Setup(s => s.SaveAsync(It.IsAny<AppSettings>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new IOException("disk full"));
 
-        var snackbar = new Mock<ISnackbarService>();
+        var snackbar = new Mock<INotifier>();
         var vm = new SettingsViewModel(
             settings.Object, new Mock<ILogger<SettingsViewModel>>().Object, snackbar.Object);
 
@@ -57,7 +56,7 @@ public sealed class SettingsViewModelTests
 
         snackbar.Verify(s => s.Show(
             It.IsAny<string>(), It.IsAny<string>(),
-            ControlAppearance.Danger, It.IsAny<IconElement?>(), It.IsAny<TimeSpan>()),
+            NotificationKind.Danger, It.IsAny<TimeSpan>()),
             Times.Once);
     }
 
@@ -188,7 +187,7 @@ public sealed class SettingsViewModelTests
         settings.Setup(s => s.LoadAsync(It.IsAny<CancellationToken>()))
             .ThrowsAsync(new IOException("locked by antivirus"));
 
-        var snackbar = new Mock<ISnackbarService>();
+        var snackbar = new Mock<INotifier>();
         var vm = new SettingsViewModel(
             settings.Object, Mock.Of<ILogger<SettingsViewModel>>(), snackbar.Object);
 
@@ -197,7 +196,7 @@ public sealed class SettingsViewModelTests
         Assert.False(vm.SaveCommand.CanExecute(null));
         snackbar.Verify(s => s.Show(
             It.IsAny<string>(), It.IsAny<string>(),
-            ControlAppearance.Danger, It.IsAny<IconElement?>(), It.IsAny<TimeSpan>()),
+            NotificationKind.Danger, It.IsAny<TimeSpan>()),
             Times.Once);
     }
 

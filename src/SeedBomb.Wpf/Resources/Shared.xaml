@@ -14,6 +14,7 @@
     <converters:EqualityToBoolConverter x:Key="EqualityToBoolConverter" />
     <converters:AuthTypeToVisibilityConverter x:Key="AuthTypeToVisibility" />
     <converters:IdEqualsToVisibilityConverter x:Key="IdEqualsToVisibilityConverter" />
+    <converters:RunOutcomeGlyphConverter x:Key="RunOutcomeGlyphConverter" />
 
     <!-- ==================================================================
          1. Current tokens — the ONLY keys views bind to.

@@ -5,10 +5,10 @@ public interface IFileDialogService
 {
     /// <summary>Asks for a profile file to import.</summary>
     /// <returns>The chosen path, or null when cancelled.</returns>
-    string? PickProfileToImport();
+    Task<string?> PickProfileToImportAsync();
 
     /// <summary>Asks where to export the profile <paramref name="name"/>.</summary>
     /// <param name="name">Profile name, used as the suggested file name.</param>
     /// <returns>The chosen path, or null when cancelled.</returns>
-    string? PickProfileExportPath(string name);
+    Task<string?> PickProfileExportPathAsync(string name);
 }

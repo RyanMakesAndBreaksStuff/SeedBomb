@@ -7,8 +7,7 @@ using SeedBomb.Services.History;
 using SeedBomb.Services.Settings;
 using SeedBomb.ViewModels;
 using System.Windows.Threading;
-using Wpf.Ui;
-using Wpf.Ui.Controls;
+using SeedBomb.Services.Ui;
 using Xunit;
 
 namespace SeedBomb.Wpf.Tests;
@@ -638,8 +637,8 @@ public sealed class RunViewModelTests : IDisposable
     public async Task Cancel_WhenTheDialogHostFails_StillCancelsTheRun()
     {
         // IN-007: the catch returned silently, so Cancel did nothing at all.
-        var dialogs = new Mock<IContentDialogService>();
-        dialogs.Setup(d => d.ShowAsync(It.IsAny<ContentDialog>(), It.IsAny<CancellationToken>()))
+        var dialogs = new Mock<IDialogService>();
+        dialogs.Setup(d => d.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
             .ThrowsAsync(new InvalidOperationException("No dialog host"));
         var vm = new RunViewModel(contentDialogService: dialogs.Object) { IsRunning = true };
 

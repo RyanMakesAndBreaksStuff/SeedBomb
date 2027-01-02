@@ -4,13 +4,11 @@ using SeedBomb.Core.Rules;
 using SeedBomb.Services;
 using SeedBomb.Services.Navigation;
 using SeedBomb.Services.Profiles;
+using SeedBomb.Services.Ui;
 using SeedBomb.Views.Pages;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
-using Wpf.Ui;
-using Wpf.Ui.Controls;
-using Wpf.Ui.Extensions;
 
 namespace SeedBomb.ViewModels;
 
@@ -45,7 +43,7 @@ public sealed partial class ProfilesViewModel : ViewModelBase
     private readonly IFileDialogService _files;
     private readonly RulesNavigationRequest? _rulesRequest;
     private readonly IAppNavigator? _navigator;
-    private readonly IContentDialogService? _dialogs;
+    private readonly IDialogService? _dialogs;
     private readonly Dictionary<string, Profile> _profilesByName = new(StringComparer.OrdinalIgnoreCase);
 
     private int _sortMode;
@@ -58,7 +56,7 @@ public sealed partial class ProfilesViewModel : ViewModelBase
         IFileDialogService files,
         RulesNavigationRequest? rulesRequest = null,
         IAppNavigator? navigator = null,
-        IContentDialogService? dialogs = null)
+        IDialogService? dialogs = null)
     {
         _profiles = profiles ?? throw new ArgumentNullException(nameof(profiles));
         _board = board ?? throw new ArgumentNullException(nameof(board));
@@ -303,13 +301,14 @@ public sealed partial class ProfilesViewModel : ViewModelBase
     private async Task ExportAsync()
     {
         if (SelectedItem is null) return;
-        var dest = _files.PickProfileExportPath(SelectedItem.Name);
+        var name = SelectedItem.Name;
+        var dest = await _files.PickProfileExportPathAsync(name);
         if (string.IsNullOrWhiteSpace(dest)) return;
 
         try
         {
-            await _profiles.ExportAsync(SelectedItem.Name, dest);
-            SetStatus($"Exported “{SelectedItem.Name}”.");
+            await _profiles.ExportAsync(name, dest);
+            SetStatus($"Exported “{name}”.");
         }
         catch (Exception ex)
         {
@@ -376,7 +375,7 @@ public sealed partial class ProfilesViewModel : ViewModelBase
     [RelayCommand]
     private async Task ImportFromFileAsync()
     {
-        var path = _files.PickProfileToImport();
+        var path = await _files.PickProfileToImportAsync();
         if (string.IsNullOrWhiteSpace(path)) return;
 
         await ImportFromPathAsync(path);

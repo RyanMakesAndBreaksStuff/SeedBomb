@@ -3,11 +3,9 @@ using CommunityToolkit.Mvvm.Input;
 using SeedBomb.Services.Auth;
 using SeedBomb.Services.Connections;
 using SeedBomb.Services.Dataverse;
+using SeedBomb.Services.Ui;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using Wpf.Ui;
-using Wpf.Ui.Controls;
-using Wpf.Ui.Extensions;
 
 namespace SeedBomb.ViewModels;
 
@@ -18,7 +16,7 @@ public sealed partial class ConnectionManagerViewModel : ObservableObject
     private string? _shownLoadWarning;
     private readonly IAuthService _authService;
     private readonly IDataverseConnectionService _connectionService;
-    private readonly IContentDialogService? _dialogs;
+    private readonly IDialogService? _dialogs;
     private readonly RunViewModel? _run;
     private readonly RunSessionGate? _sessionGate;
     private readonly SynchronizationContext? _uiContext;
@@ -36,7 +34,7 @@ public sealed partial class ConnectionManagerViewModel : ObservableObject
         IConnectionProfileService profileService,
         IAuthService authService,
         IDataverseConnectionService connectionService,
-        IContentDialogService? dialogs = null,
+        IDialogService? dialogs = null,
         RunViewModel? run = null,
         RunSessionGate? sessionGate = null)
     {

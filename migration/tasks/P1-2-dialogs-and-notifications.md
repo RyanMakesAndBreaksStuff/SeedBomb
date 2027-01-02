@@ -20,7 +20,7 @@
 
 **Stays on WPF-UI, unchanged:** `AboutDialogService`, `LookupRecordPickerService` and their tests (`AboutLicenseDialogTests.cs`, `Views/RulesPageStaTests.cs:360-460`), the two `MessageBox.Show` calls and the startup snackbar loop in `App.xaml.cs`.
 
-- [ ] **Step 1: Establish the observable pre-change signal**
+- [x] **Step 1: Establish the observable pre-change signal**
 
 Create `src/SeedBomb.Wpf.Tests/WpfUiAdapterTests.cs`. `StaFact` is defined in `Views/RulesPageStaTests.cs`.
 
@@ -110,13 +110,13 @@ public class WpfUiAdapterTests
 }
 ```
 
-- [ ] **Step 2: Capture the current signal**
+- [x] **Step 2: Capture the current signal**
 
 Run: `dotnet build src/SeedBomb.Wpf.Tests/SeedBomb.Wpf.Tests.csproj -c Release`
 
 Expected: build fails with `error CS0234: The type or namespace name 'Ui' does not exist in the namespace 'SeedBomb.Services'` and `CS0246` for `WpfNotifier`, `WpfDialogService`, `NotificationKind`.
 
-- [ ] **Step 3: Implement the minimum fix**
+- [x] **Step 3: Implement the minimum fix**
 
 `src/SeedBomb.App/Services/Ui/IDialogService.cs`:
 
@@ -257,7 +257,7 @@ Null handling at each call site (`_dialogs is null` branches) does not change.
 
 In the edited test files add `using SeedBomb.Services.Ui;`. After the edits these `using Wpf.Ui;` / `using Wpf.Ui.Controls;` lines are unused; remove them: `GenerateViewModelStepTests.cs:17-18`, `ProfilesPageHandoffTests.cs:14`, `RuleEditorViewModelTests.cs:12-13`, `ProfilesHost.cs:7`, `RunViewModelTests.cs:10-11`, `ConnectionManagerViewModelTests.cs:10-11`, `ProfileImportFlowTests.cs:15-16`, `RunCloseGuardTests.cs:10`, `HistoryViewModelTests.cs:5-6`, `SettingsViewModelTests.cs:10-11`, `AboutViewModelTests.cs:4`.
 
-- [ ] **Step 4: Confirm the signal changed, and nothing else did**
+- [x] **Step 4: Confirm the signal changed, and nothing else did**
 
 Run: WPF with `-- -class "SeedBomb.Wpf.Tests.WpfUiAdapterTests"`
 
@@ -271,7 +271,7 @@ Run: BUILD, WPF, APP, TOOL.
 
 Expected: `0 Error(s)`; `SeedBomb.Wpf.Tests  Total: 423` (415 + 8); `SeedBomb.App.Tests  Total: 106`; `Failed: 0` in both; TOOL prints `0 Warning(s)`, `0 Error(s)`.
 
-- [ ] **Step 5: Commit the coherent change**
+- [x] **Step 5: Commit the coherent change**
 
 ```bash
 git add src/SeedBomb.App/Services/Ui src/SeedBomb.App/Services/IFileDialogService.cs src/SeedBomb.Wpf src/SeedBomb.Wpf.Tests tools/WpfBaseline/Captures.cs tools/WpfBaseline/Fakes/FileDialogs.cs

@@ -1,7 +1,7 @@
 using Moq;
 using SeedBomb.Services.About;
 using SeedBomb.ViewModels;
-using Wpf.Ui;
+using SeedBomb.Services.Ui;
 using Xunit;
 
 namespace SeedBomb.Wpf.Tests;
@@ -49,6 +49,6 @@ public sealed class AboutViewModelTests
             notices.Object,
             launcher ?? Mock.Of<IUriLauncher>(l => l.CanOpen(It.IsAny<string?>()) == true),
             Mock.Of<IAboutDialogService>(),
-            Mock.Of<ISnackbarService>());
+            Mock.Of<INotifier>());
     }
 }

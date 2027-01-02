@@ -13,15 +13,13 @@ using SeedBomb.Services.Generation;
 using SeedBomb.Services.History;
 using SeedBomb.Services.Navigation;
 using SeedBomb.Services.Settings;
+using SeedBomb.Services.Ui;
 using SeedBomb.Views.Pages;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Text;
-using Wpf.Ui;
-using Wpf.Ui.Controls;
-using Wpf.Ui.Extensions;
 
 namespace SeedBomb.ViewModels;
 
@@ -48,8 +46,8 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
     private const int RecentActivityCap = 4;
 
     private readonly IWpfGenerationService? _generation;
-    private readonly IContentDialogService? _dialogs;
-    private readonly ISnackbarService? _snackbar;
+    private readonly IDialogService? _dialogs;
+    private readonly INotifier? _snackbar;
     private readonly ILogger<RunViewModel>? _logger;
     private readonly ISettingsService? _settings;
     private readonly IAppNavigator? _navigator;
@@ -102,10 +100,10 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
     /// </param>
     public RunViewModel(
         IWpfGenerationService? generation = null,
-        IContentDialogService? contentDialogService = null,
+        IDialogService? contentDialogService = null,
         ISettingsService? settings = null,
         IAppNavigator? navigator = null,
-        ISnackbarService? snackbar = null,
+        INotifier? snackbar = null,
         ILogger<RunViewModel>? logger = null,
         IAuthService? auth = null,
         IRunHistoryService? history = null,
@@ -202,7 +200,7 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _lastFailureMessage = "";
 
     /// <summary>Outcome glyph. Enum, not a Brush.</summary>
-    [ObservableProperty] private SymbolRegular _outcomeGlyph = SymbolRegular.CheckmarkCircle24;
+    [ObservableProperty] private RunOutcomeGlyph _outcomeGlyph = RunOutcomeGlyph.Success;
 
     /// <summary>Completed / completed-with-rejections headline.</summary>
     [ObservableProperty] private string _outcomeHeadline = "";
@@ -415,7 +413,7 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
             // A History failure is not a generation failure — report it on its own.
             _logger?.LogError(ex, "Failed to record the run in history");
             _snackbar?.Show("Couldn't save run history", ex.Message,
-                ControlAppearance.Danger, null, TimeSpan.FromSeconds(6));
+                NotificationKind.Danger, TimeSpan.FromSeconds(6));
         }
     }
 
@@ -703,18 +701,18 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
         {
             case OperationCanceledException:
                 _snackbar?.Show("Cancelled", "Generation cancelled",
-                    ControlAppearance.Caution, null, TimeSpan.FromSeconds(3));
+                    NotificationKind.Caution, TimeSpan.FromSeconds(3));
                 break;
             case MsalUiRequiredException:
                 ApplyFailure("Session expired. Sign in again, then start the run again.");
                 _snackbar?.Show("Session expired", "Please sign in again",
-                    ControlAppearance.Danger, null, TimeSpan.FromSeconds(3));
+                    NotificationKind.Danger, TimeSpan.FromSeconds(3));
                 break;
             default:
                 _logger?.LogError(ex, "Generation failed");
                 ApplyFailure(DescribeFailure(ex));
                 _snackbar?.Show("Error", LastFailureMessage,
-                    ControlAppearance.Danger, null, TimeSpan.FromSeconds(10));
+                    NotificationKind.Danger, TimeSpan.FromSeconds(10));
                 break;
         }
     }
@@ -729,7 +727,7 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
         LastFailureMessage = message;
         StatusHeadline = "Failed";
         LastRunSucceeded = false;
-        OutcomeGlyph = SymbolRegular.ErrorCircle24;
+        OutcomeGlyph = RunOutcomeGlyph.Error;
         OutcomeHeadline = "Run failed";
         OutcomeDetail = $"{message} Nothing was rolled back.";
     }
@@ -750,15 +748,7 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
         if (_dialogs is null)
             return false;
 
-        var result = await _dialogs.ShowSimpleDialogAsync(new SimpleContentDialogCreateOptions
-        {
-            Title = "Allow risky generated values",
-            Content =
-                "This run includes Bogus endpoints that can produce routable, financial, or external values. Continue?",
-            PrimaryButtonText = "Allow",
-            CloseButtonText = "Cancel",
-        });
-        return result == ContentDialogResult.Primary;
+        return await _dialogs.ConfirmAsync("Allow risky generated values", "This run includes Bogus endpoints that can produce routable, financial, or external values. Continue?", "Allow");
     }
 
     private static bool ContainsRiskyBogus(GenerationConfig config)
@@ -838,13 +828,13 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
 
             File.WriteAllText(path, sb.ToString());
             _snackbar?.Show("Rejections exported", path,
-                ControlAppearance.Success, null, TimeSpan.FromSeconds(6));
+                NotificationKind.Success, TimeSpan.FromSeconds(6));
         }
         catch (Exception ex)
         {
             _logger?.LogError(ex, "Failed to export rejected rows CSV");
             _snackbar?.Show("Export failed", ex.Message,
-                ControlAppearance.Danger, null, TimeSpan.FromSeconds(6));
+                NotificationKind.Danger, TimeSpan.FromSeconds(6));
         }
     }
 
@@ -899,7 +889,7 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
     private void ApplyCancelled(int written, int rejected)
     {
         LastRunSucceeded = false;
-        OutcomeGlyph = SymbolRegular.Warning24;
+        OutcomeGlyph = RunOutcomeGlyph.Warning;
         OutcomeHeadline = "Run cancelled";
         var rejects = rejected > 0 ? $" and rejected {rejected:N0}" : "";
         OutcomeDetail = $"Wrote {written:N0} rows{rejects} before it stopped. Nothing was rolled back.";
@@ -909,7 +899,7 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
     {
         var hasRejects = rejected > 0;
         LastRunSucceeded = !hasRejects;
-        OutcomeGlyph = hasRejects ? SymbolRegular.Warning24 : SymbolRegular.CheckmarkCircle24;
+        OutcomeGlyph = hasRejects ? RunOutcomeGlyph.Warning : RunOutcomeGlyph.Success;
         OutcomeHeadline = hasRejects
             ? $"Completed with {rejected:N0} rejected {(rejected == 1 ? "row" : "rows")}"
             : "Completed";

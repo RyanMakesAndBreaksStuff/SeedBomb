@@ -1,5 +1,6 @@
 ﻿using SeedBomb.Services.Connections;
 using SeedBomb.Services.Navigation;
+using SeedBomb.Services.Ui;
 using SeedBomb.ViewModels;
 using SeedBomb.Views.Pages;
 using System.Windows;
@@ -31,6 +32,7 @@ public partial class MainWindow : FluentWindow
         IServiceProvider serviceProvider,
         ISnackbarService snackbarService,
         IContentDialogService contentDialogService,
+        IDialogService dialogs,
         IAppNavigator navigator,
         GenerateViewModel generate)
     {
@@ -42,7 +44,7 @@ public partial class MainWindow : FluentWindow
         _navigator = (NavigationViewNavigator)navigator;
         _closeGuard = new RunCloseGuard(
             generate,
-            () => _contentDialogService.ConfirmAsync(
+            () => dialogs.ConfirmAsync(
                 "Generation is still running",
                 "Closing cancels the run. Rows already written are not rolled back.",
                 "Close and cancel",

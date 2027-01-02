@@ -7,8 +7,7 @@ using SeedBomb.Services.Connections;
 using SeedBomb.Services.Dataverse;
 using SeedBomb.Services.Settings;
 using SeedBomb.Services.Theme;
-using Wpf.Ui;
-using Wpf.Ui.Controls;
+using SeedBomb.Services.Ui;
 
 namespace SeedBomb.ViewModels;
 
@@ -27,7 +26,7 @@ namespace SeedBomb.ViewModels;
 public sealed partial class SettingsViewModel(
     ISettingsService settingsService,
     ILogger<SettingsViewModel> logger,
-    ISnackbarService? snackbar = null,
+    INotifier? snackbar = null,
     IAuthService? auth = null,
     IDataverseConnectionService? connections = null,
     IConnectionProfileService? profiles = null,
@@ -36,7 +35,7 @@ public sealed partial class SettingsViewModel(
 {
     private readonly ISettingsService _settingsService = settingsService;
     private readonly ILogger<SettingsViewModel> _logger = logger;
-    private readonly ISnackbarService? _snackbar = snackbar;
+    private readonly INotifier? _snackbar = snackbar;
     private readonly IAuthService? _auth = auth;
     private readonly IDataverseConnectionService? _connections = connections;
     private readonly IConnectionProfileService? _profiles = profiles;
@@ -152,7 +151,7 @@ public sealed partial class SettingsViewModel(
             _logger.LogError(ex, "Failed to load settings");
             _loadFailed = true;
             _snackbar?.Show("Settings not loaded", ex.Message,
-                ControlAppearance.Danger, null, TimeSpan.FromSeconds(6));
+                NotificationKind.Danger, TimeSpan.FromSeconds(6));
             SaveCommand.NotifyCanExecuteChanged();
         }
         finally
@@ -181,7 +180,7 @@ public sealed partial class SettingsViewModel(
         {
             _logger.LogError(ex, "Failed to save settings");
             _snackbar?.Show("Settings not saved", ex.Message,
-                ControlAppearance.Danger, null, TimeSpan.FromSeconds(6));
+                NotificationKind.Danger, TimeSpan.FromSeconds(6));
         }
     }
 
@@ -227,13 +226,13 @@ public sealed partial class SettingsViewModel(
                 appOnly
                     ? "This connection signs in with an application credential, so it reconnects automatically on next launch. Remove the credential on the Connections page to stop that."
                     : "Sign in again to reconnect.",
-                ControlAppearance.Success, null, TimeSpan.FromSeconds(appOnly ? 10 : 6));
+                NotificationKind.Success, TimeSpan.FromSeconds(appOnly ? 10 : 6));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Sign out failed");
             _snackbar?.Show("Sign out failed", ex.Message,
-                ControlAppearance.Danger, null, TimeSpan.FromSeconds(6));
+                NotificationKind.Danger, TimeSpan.FromSeconds(6));
         }
     }
 
@@ -277,7 +276,7 @@ public sealed partial class SettingsViewModel(
         {
             _logger.LogError(ex, "Failed to save appearance settings");
             _snackbar?.Show("Settings not saved", ex.Message,
-                ControlAppearance.Danger, null, TimeSpan.FromSeconds(6));
+                NotificationKind.Danger, TimeSpan.FromSeconds(6));
         }
     }
 }

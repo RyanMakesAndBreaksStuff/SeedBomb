@@ -6,18 +6,18 @@ namespace SeedBomb.Services;
 public sealed class FileDialogService : IFileDialogService
 {
     /// <inheritdoc />
-    public string? PickProfileToImport()
+    public Task<string?> PickProfileToImportAsync()
     {
         var dlg = new OpenFileDialog
         {
             Filter = "Profile (*.profile.json)|*.profile.json|JSON (*.json)|*.json|All files|*.*",
             Title = "Import profile",
         };
-        return dlg.ShowDialog() == true ? dlg.FileName : null;
+        return Task.FromResult(dlg.ShowDialog() == true ? dlg.FileName : null);
     }
 
     /// <inheritdoc />
-    public string? PickProfileExportPath(string name)
+    public Task<string?> PickProfileExportPathAsync(string name)
     {
         var dlg = new SaveFileDialog
         {
@@ -25,6 +25,6 @@ public sealed class FileDialogService : IFileDialogService
             FileName = $"{name}.profile.json",
             Title = "Export profile",
         };
-        return dlg.ShowDialog() == true ? dlg.FileName : null;
+        return Task.FromResult(dlg.ShowDialog() == true ? dlg.FileName : null);
     }
 }

@@ -11,7 +11,7 @@ using SeedBomb.Services.Profiles;
 using SeedBomb.Services.Settings;
 using SeedBomb.ViewModels;
 using SeedBomb.Views.Pages;
-using Wpf.Ui;
+using SeedBomb.Services.Ui;
 using Xunit;
 
 namespace SeedBomb.Wpf.Tests;
@@ -32,11 +32,11 @@ public sealed class ProfilesPageHandoffTests
         metadataMock = new Mock<IMetadataProvider>();
         return new GenerateViewModel(
             Mock.Of<ISettingsService>(),
-            Mock.Of<ISnackbarService>(),
+            Mock.Of<INotifier>(),
             Mock.Of<ILogger<GenerateViewModel>>(),
             metadataMock.Object,
             Mock.Of<IProfileService>(),
-            Mock.Of<IContentDialogService>(),
+            Mock.Of<IDialogService>(),
             new SeedBomb.ViewModels.RunViewModel(Mock.Of<IWpfGenerationService>()));
     }
 

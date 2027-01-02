@@ -3,40 +3,27 @@ using Wpf.Ui;
 using Wpf.Ui.Controls;
 using Wpf.Ui.Extensions;
 
-namespace SeedBomb.ViewModels;
+namespace SeedBomb.Services.Ui;
 
-/// <summary>Single owner of the app's themed yes/no confirmation and profile-name prompt.</summary>
-public static class ContentDialogServiceExtensions
+/// <summary><see cref="IDialogService"/> over the WPF-UI content dialog host.</summary>
+public sealed class WpfDialogService(IContentDialogService dialogs) : IDialogService
 {
-    /// <summary>
-    /// Shows a themed confirmation and returns <see langword="true"/> only when the user picks
-    /// <paramref name="primary"/>.
-    /// </summary>
-    /// <param name="dialogs">The app's dialog host.</param>
-    /// <param name="title">Dialog title.</param>
-    /// <param name="content">The question shown to the user.</param>
-    /// <param name="primary">Label of the confirming button, e.g. "Delete".</param>
-    /// <param name="close">Label of the dismissing button.</param>
-    public static async Task<bool> ConfirmAsync(
-        this IContentDialogService dialogs, string title, string content, string primary, string close = "Cancel")
+    /// <inheritdoc />
+    public async Task<bool> ConfirmAsync(
+        string title, string message, string primary, string close = "Cancel")
     {
         var result = await dialogs.ShowSimpleDialogAsync(new SimpleContentDialogCreateOptions
         {
             Title = title,
-            Content = content,
+            Content = message,
             PrimaryButtonText = primary,
             CloseButtonText = close,
         });
         return result == ContentDialogResult.Primary;
     }
 
-    /// <summary>
-    /// Asks for a profile name. Save stays disabled until the name is lower-kebab, so the profile
-    /// name always equals its file name. Returns <see langword="null"/> on cancel.
-    /// </summary>
-    /// <param name="dialogs">The app's dialog host.</param>
-    /// <param name="suggested">Initial text in the name box.</param>
-    public static async Task<string?> AskProfileNameAsync(this IContentDialogService dialogs, string suggested)
+    /// <inheritdoc />
+    public async Task<string?> AskProfileNameAsync(string suggested)
     {
         var box = new System.Windows.Controls.TextBox { Text = suggested };
         var hint = new System.Windows.Controls.TextBlock
@@ -57,4 +44,8 @@ public static class ContentDialogServiceExtensions
 
         return await dialogs.ShowAsync(dialog, CancellationToken.None) == ContentDialogResult.Primary ? box.Text : null;
     }
+
+    /// <inheritdoc />
+    public Task ShowAlertAsync(string title, string message, string close) =>
+        dialogs.ShowAlertAsync(title, message, close);
 }

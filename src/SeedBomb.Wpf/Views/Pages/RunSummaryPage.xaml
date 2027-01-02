@@ -58,7 +58,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <ui:SymbolIcon Grid.Column="0" Symbol="{Binding OutcomeGlyph}"
+                <ui:SymbolIcon Grid.Column="0" Symbol="{Binding OutcomeGlyph, Converter={StaticResource RunOutcomeGlyphConverter}}"
                                FontSize="{DynamicResource DG.Type.IconLg}"
                                VerticalAlignment="Center" />
 

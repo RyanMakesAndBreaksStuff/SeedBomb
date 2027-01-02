@@ -7,7 +7,7 @@ using SeedBomb.Services.History;
 using SeedBomb.Services.Profiles;
 using SeedBomb.Services.Settings;
 using SeedBomb.ViewModels;
-using Wpf.Ui;
+using SeedBomb.Services.Ui;
 using Xunit;
 
 namespace SeedBomb.Wpf.Tests;
@@ -156,11 +156,11 @@ public sealed class RunCloseGuardTests
     {
         var generate = new GenerateViewModel(
             Mock.Of<ISettingsService>(),
-            Mock.Of<ISnackbarService>(),
+            Mock.Of<INotifier>(),
             Mock.Of<ILogger<GenerateViewModel>>(),
             Mock.Of<IMetadataProvider>(),
             Mock.Of<IProfileService>(),
-            Mock.Of<IContentDialogService>(),
+            Mock.Of<IDialogService>(),
             new RunViewModel(generation.Object, history: history.Object));
         generate.OnEntitiesChanged([new EntitySummary("account", "Account", false)]);
         return generate;

@@ -18,7 +18,7 @@ using SeedBomb.ViewModels.Controls;
 using SeedBomb.Views.Controls;
 using SeedBomb.Views.Pages;
 using SeedBomb.Views.Windows;
-using Wpf.Ui;
+using SeedBomb.Services.Ui;
 using Wpf.Ui.Controls;
 
 namespace SeedBomb.WpfBaseline;
@@ -69,7 +69,7 @@ internal sealed class Captures
     private readonly MainWindow _window;
     private readonly MainWindowViewModel _shell;
     private readonly ConnectionManagerViewModel _connections;
-    private readonly IContentDialogService _dialogs;
+    private readonly IDialogService _dialogs;
     private readonly GenerateViewModel _generate;
     private readonly EntitySelectorViewModel _selector;
     private readonly FieldOverridesViewModel _overrides;
@@ -88,7 +88,7 @@ internal sealed class Captures
         _navigator = (NavigationViewNavigator)services.GetRequiredService<IAppNavigator>();
         _shell = services.GetRequiredService<MainWindowViewModel>();
         _connections = services.GetRequiredService<ConnectionManagerViewModel>();
-        _dialogs = services.GetRequiredService<IContentDialogService>();
+        _dialogs = services.GetRequiredService<IDialogService>();
         _run = services.GetRequiredService<RunViewModel>();
         _generation = (Fakes.Generation)services.GetRequiredService<IWpfGenerationService>();
 

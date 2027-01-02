@@ -9,8 +9,7 @@ using SeedBomb.Services.Navigation;
 using SeedBomb.Services.Profiles;
 using SeedBomb.ViewModels;
 using SeedBomb.Views.Pages;
-using Wpf.Ui;
-using Wpf.Ui.Controls;
+using SeedBomb.Services.Ui;
 using Xunit;
 
 namespace SeedBomb.Wpf.Tests;
@@ -337,7 +336,7 @@ public sealed class RuleEditorViewModelTests
             .Setup(m => m.GetEntitiesAsync(It.IsAny<string[]>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new SchemaException("Failed to retrieve metadata for entity 'account'.",
                 new InvalidOperationException("expired token")));
-        var snackbar = new Mock<ISnackbarService>();
+        var snackbar = new Mock<INotifier>();
 
         var vm = new RuleEditorViewModel(
             metadata.Object,
@@ -353,8 +352,7 @@ public sealed class RuleEditorViewModelTests
             s => s.Show(
                 "Couldn't load table metadata",
                 "Failed to retrieve metadata for entity 'account'.",
-                ControlAppearance.Danger,
-                null,
+                NotificationKind.Danger,
                 It.IsAny<TimeSpan>()),
             Times.Once);
     }
